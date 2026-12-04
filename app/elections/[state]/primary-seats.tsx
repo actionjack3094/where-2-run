@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Tx10Qa } from "@/app/elections/[state]/tx10-qa";
 import { ChallengeForm } from "@/components/platform/ArenaForms";
 import type { ArenaCard } from "@/lib/platform/types";
 
@@ -28,6 +29,7 @@ export function PrimarySeats({
   signedIn: boolean;
 }) {
   const open = uniqueSeats(seats);
+  if (slug === "tx-10-dem") return <Tx10Qa seats={open} />;
   return (
     <>
       <section className="mt-10">

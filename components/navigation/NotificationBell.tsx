@@ -3,27 +3,33 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
+import { useTx10Clash } from "@/lib/tx10-clash";
 import { LENA_CANDIDATE_HREF } from "@/lib/tx10-spine";
 
-const ALERTS: { id: string; href: string; body: ReactNode }[] = [
-  {
-    id: "rebuttal-clock",
-    href: "/debates",
-    body: (
-      <>
-        Caleb Nguyen accepted your challenge on Zoning Laws.{" "}
-        <span className="text-amber-600 font-semibold">46 hours remaining</span> to post your rebuttal.
-      </>
-    ),
-  },
-  {
-    id: "contender",
-    href: LENA_CANDIDATE_HREF,
-    body: "Lena Ortiz defeated #3 Challenger Avery Chen in a TX-10 Clash (+54 AR) to reach #2 Contender and unlock her $3,125 Filing Escrow!",
-  },
-];
+function alerts(scored: boolean): { id: string; href: string; body: ReactNode }[] {
+  return [
+    {
+      id: "rebuttal-clock",
+      href: "/debates",
+      body: scored ? (
+        "Rebuttal scored on Zoning Laws! Lena Ortiz gained +40 AR (1,380 AR)."
+      ) : (
+        <>
+          Caleb Nguyen accepted your challenge on Zoning Laws.{" "}
+          <span className="text-amber-600 font-semibold">46 hours remaining</span> to post your rebuttal.
+        </>
+      ),
+    },
+    {
+      id: "contender",
+      href: LENA_CANDIDATE_HREF,
+      body: "Lena Ortiz defeated #3 Challenger Avery Chen in a TX-10 Clash (+54 AR) to reach #2 Contender and unlock her $3,125 Filing Escrow!",
+    },
+  ];
+}
 
 export function NotificationBell() {
+  const scored = useTx10Clash().scored;
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -63,7 +69,7 @@ export function NotificationBell() {
         <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white border border-stone-200 shadow-xl rounded-xl z-50 overflow-hidden">
           <p className="border-b border-stone-100 px-4 py-3 text-sm font-semibold text-stone-900">Notifications</p>
           <ul>
-            {ALERTS.map((alert) => (
+            {alerts(scored).map((alert) => (
               <li key={alert.id} className="border-b border-stone-100">
                 <Link
                   href={alert.href}

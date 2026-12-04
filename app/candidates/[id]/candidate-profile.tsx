@@ -6,6 +6,7 @@ import { useLenaEscrow } from "@/components/escrow/lena-escrow-line";
 import { CandidateAvatar } from "@/components/profile/CandidateAvatar";
 import { getPrimaryTier } from "@/lib/arena-rank";
 import { LENA_CANDIDATE_ID, writeLenaEscrow } from "@/lib/lena-escrow";
+import { useTx10Clash } from "@/lib/tx10-clash";
 import type { AccountProfile } from "@/types/database.types";
 
 const TX10_PRIMARY_RANK = 2;
@@ -28,8 +29,11 @@ export function CandidateProfile({ candidate }: { candidate: AccountProfile }) {
   const [badge, setBadge] = useState<number | null>(null);
   const [localPledged, setLocalPledged] = useState(Number(candidate.escrow_pledged ?? 0) || 0);
   const storedEscrow = useLenaEscrow();
+  const clash = useTx10Clash();
   const name = candidate.full_name?.trim() || "Unnamed candidate";
   const lena = candidate.id === LENA_CANDIDATE_ID || name === "Lena Ortiz";
+  const rating = lena && clash.scored ? clash.lenaAr : TX10_ARENA_RATING;
+  const match = lena && clash.scored ? clash.lenaMatch : 92;
   const pledged = lena ? storedEscrow : localPledged;
   const target = Number(candidate.escrow_target ?? 0) || 3125;
   const progress = target > 0 ? Math.min(100, Math.round((pledged / target) * 100)) : 0;
@@ -70,10 +74,9 @@ export function CandidateProfile({ candidate }: { candidate: AccountProfile }) {
                 TX-10 Primary Rank
               </dt>
               <dd className="mt-1 text-stone-800">
-                #{TX10_PRIMARY_RANK} {getPrimaryTier(TX10_ARENA_RATING)} ·{" "}
-                {TX10_ARENA_RATING.toLocaleString("en-US")} AR
+                #{TX10_PRIMARY_RANK} {getPrimaryTier(rating)} · {rating.toLocaleString("en-US")} AR
                 <p className="text-xs text-stone-500 mt-0.5">
-                  92% Ideological Match · Statutory Filing Escrow Unlocked
+                  {match}% Ideological Match · Statutory Filing Escrow Unlocked
                 </p>
               </dd>
             </div>

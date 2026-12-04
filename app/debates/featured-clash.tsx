@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { calculateArenaRatingChange } from "@/lib/arena-rank";
+import { useTx10Clash, writeClashScored } from "@/lib/tx10-clash";
 import { LENA_CANDIDATE_HREF, TX10_ISSUES } from "@/lib/tx10-spine";
 
 const OPENING =
@@ -23,9 +24,11 @@ function ar(value: number) {
 }
 
 export function FeaturedClash() {
+  const clash = useTx10Clash();
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState("");
   const [posted, setPosted] = useState<string | null>(null);
+  const filed = posted ?? (clash.scored ? SAMPLE : null);
   const lenaNext = LENA_AR + LENA_DELTA;
 
   return (
@@ -33,10 +36,14 @@ export function FeaturedClash() {
       <p className="text-sm font-semibold leading-6 text-amber-900">
         TX-10 Agenda #1 (142 Upvotes): Federal Zoning & Housing Density Mandates
       </p>
-      <h2 className="mt-3 text-sm font-semibold text-stone-900">#1 Contender · Caleb Nguyen (1,410 AR)</h2>
+      <h2 className="mt-3 text-sm font-semibold text-stone-900">
+        #1 Contender · Caleb Nguyen ({ar(clash.calebAr)} AR)
+      </h2>
       <p className="mt-3 text-sm leading-6 text-stone-800">{OPENING}</p>
-      <h3 className="mt-5 text-sm font-semibold text-stone-900">#2 Contender · Lena Ortiz (1,340 AR)</h3>
-      {posted ? (
+      <h3 className="mt-5 text-sm font-semibold text-stone-900">
+        #2 Contender · Lena Ortiz ({ar(clash.lenaAr)} AR)
+      </h3>
+      {filed ? (
         <p className="mt-2 inline-flex rounded-full border border-emerald-500/50 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
           Rebuttal Posted · 48h Clock Cleared
         </p>
@@ -45,8 +52,8 @@ export function FeaturedClash() {
           46h 12m remaining on 48-hour rebuttal clock
         </p>
       )}
-      {posted ? (
-        <p className="mt-3 text-sm leading-6 text-stone-800">{posted}</p>
+      {filed ? (
+        <p className="mt-3 text-sm leading-6 text-stone-800">{filed}</p>
       ) : (
         <div>
           <button type="button" className={`${CTA} mt-4`} onClick={() => setComposing(true)}>
@@ -78,7 +85,10 @@ export function FeaturedClash() {
                   type="button"
                   className={CTA}
                   disabled={!draft.trim()}
-                  onClick={() => setPosted(draft.trim())}
+                  onClick={() => {
+                    writeClashScored();
+                    setPosted(draft.trim());
+                  }}
                 >
                   Submit Rebuttal & Score Clash
                 </button>
@@ -87,7 +97,7 @@ export function FeaturedClash() {
           ) : null}
         </div>
       )}
-      {posted ? (
+      {filed ? (
         <section className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
           <h3 className="text-sm font-bold text-emerald-950">AI Judge & Elo Clash Scorecard</h3>
           <ul className="mt-3 grid gap-1.5 text-sm leading-6 text-emerald-950">
