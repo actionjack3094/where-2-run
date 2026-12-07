@@ -1,19 +1,19 @@
-import { createServerClient } from "@supabase/auth-helpers-nextjs";
+import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 export async function createServerSupabase() {
-  const cookieStore = await cookies();
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseAnonKey) {
+  const env = getSupabasePublicEnv();
+  if (!env) {
     throw new Error(
-      "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY",
+      "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     );
   }
 
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
+  const cookieStore = await cookies();
+
+  return createServerClient(env.url, env.key, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -32,6 +32,7 @@ export async function createServerSupabase() {
 }
 
 export const getServerUser = cache(async () => {
+  if (!getSupabasePublicEnv()) return null;
   const supabase = await createServerSupabase();
   const {
     data: { user },

@@ -1,27 +1,26 @@
 import { createClient } from "@supabase/supabase-js";
-import { createServerClient } from "@supabase/auth-helpers-nextjs";
+import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 export async function requireAuthenticatedUserId(request: Request) {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseAnonKey) {
-    throw new Error(
-      "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY",
-    );
-  }
+  const env = getSupabasePublicEnv();
+  if (!env) return null;
 
   const cookieStore = await cookies();
-  const cookieClient = createServerClient(supabaseUrl, supabaseAnonKey, {
+  const cookieClient = createServerClient(env.url, env.key, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          cookieStore.set(name, value, options);
-        });
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+          });
+        } catch {
+          // Server Components cannot persist refreshed auth cookies.
+        }
       },
     },
   });
@@ -35,7 +34,7 @@ export async function requireAuthenticatedUserId(request: Request) {
   const token = header?.startsWith("Bearer ") ? header.slice(7) : null;
   if (!token) return null;
 
-  const headerClient = createClient(supabaseUrl, supabaseAnonKey);
+  const headerClient = createClient(env.url, env.key);
   const {
     data: { user: headerUser },
   } = await headerClient.auth.getUser(token);

@@ -2888,3 +2888,117 @@ set content = excluded.content;
 
 -- Nationwide 50-state US Senate baseline (primaries, candidates, primary_questions)
 -- lives in supabase/seed_nationwide_primaries.sql and runs next via config.toml.
+
+-- ---------------------------------------------------------------------------
+-- Overlapping Austin-area primaries for the live demo / SSR foundation.
+-- TX-10 (U.S. House), Texas State House 49, and Austin City Council D9.
+-- Stable UUIDs + ON CONFLICT keep this safe to re-run.
+-- ---------------------------------------------------------------------------
+
+insert into public.primaries (
+  id,
+  party,
+  office_name,
+  state,
+  district,
+  ocd_id,
+  baseline_x,
+  baseline_y,
+  slug,
+  general_slug,
+  cycle_year,
+  primary_date,
+  general_election_date,
+  term_length_years,
+  senate_class,
+  status,
+  title,
+  level,
+  filing_fee_cents,
+  filing_deadline
+)
+values
+  (
+    'b71a0010-0010-4000-8000-000000000010',
+    'democrat',
+    'U.S. House',
+    'TX',
+    '10',
+    'ocd-division/country:us/state:tx/cd:10',
+    -0.42,
+    -0.22,
+    'tx-10-dem',
+    'tx-10',
+    2026,
+    '2026-03-03T20:00:00Z',
+    '2026-11-03T00:00:00Z',
+    2,
+    null,
+    'active',
+    'U.S. House · TX-10 Democratic Primary',
+    'federal',
+    312500,
+    '2026-12-14T06:00:00Z'
+  ),
+  (
+    'b71a0049-0049-4000-8000-000000000049',
+    'democrat',
+    'Texas State House',
+    'TX',
+    '49',
+    'ocd-division/country:us/state:tx/sldl:49',
+    -0.48,
+    -0.28,
+    'tx-hd-49-dem',
+    'tx-hd-49',
+    2026,
+    '2026-03-03T20:00:00Z',
+    '2026-11-03T00:00:00Z',
+    2,
+    null,
+    'active',
+    'Texas State House · District 49 Democratic Primary',
+    'state',
+    75000,
+    '2026-12-14T06:00:00Z'
+  ),
+  (
+    'b71a0009-0009-4000-8000-000000000009',
+    'democrat',
+    'Austin City Council',
+    'TX',
+    '9',
+    'ocd-division/country:us/state:tx/place:austin/council_district:9',
+    -0.56,
+    -0.34,
+    'austin-council-d9-dem',
+    'austin-council-d9',
+    2026,
+    '2026-11-03T20:00:00Z',
+    '2026-11-03T00:00:00Z',
+    2,
+    null,
+    'active',
+    'Austin City Council · District 9',
+    'local',
+    50000,
+    '2026-08-17T05:00:00Z'
+  )
+on conflict (slug, cycle_year) do update
+set
+  party = excluded.party,
+  office_name = excluded.office_name,
+  state = excluded.state,
+  district = excluded.district,
+  ocd_id = excluded.ocd_id,
+  baseline_x = excluded.baseline_x,
+  baseline_y = excluded.baseline_y,
+  general_slug = excluded.general_slug,
+  primary_date = excluded.primary_date,
+  general_election_date = excluded.general_election_date,
+  term_length_years = excluded.term_length_years,
+  status = excluded.status,
+  title = excluded.title,
+  level = excluded.level,
+  filing_fee_cents = excluded.filing_fee_cents,
+  filing_deadline = excluded.filing_deadline;

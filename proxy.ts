@@ -1,10 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
+import { updateSession } from "@/lib/supabase/middleware";
 
-/** Forward the pathname so layouts can intercept incomplete onboarding. */
-export function proxy(request: NextRequest) {
-  const headers = new Headers(request.headers);
-  headers.set("x-pathname", request.nextUrl.pathname);
-  return NextResponse.next({ request: { headers } });
+/** Refresh the Supabase session and forward the pathname for onboarding gates. */
+export async function proxy(request: NextRequest) {
+  return updateSession(request);
 }
 
 export const config = {
