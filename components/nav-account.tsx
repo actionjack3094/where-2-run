@@ -27,13 +27,13 @@ export function AccountSlot({
     return (
       <div className={cn("flex items-center gap-4", stacked && "flex-col items-start")}>
         <Link
-          href="/auth/login"
+          href="/login"
           className="text-[11px] font-medium uppercase tracking-widest text-stone-600 transition-colors hover:text-stone-900"
         >
           Sign In
         </Link>
         <Link
-          href="/auth/login?mode=create"
+          href="/login?mode=create"
           className="inline-flex h-8 items-center rounded-md bg-gold-strong px-3 text-[11px] font-semibold uppercase tracking-widest text-stone-900"
         >
           Get Started
@@ -55,7 +55,7 @@ export function AccountSlot({
         <CandidateAvatar name={identity.name} avatarUrl={identity.avatarUrl} size="sm" />
         <span className="hidden max-w-[9rem] truncate text-sm text-stone-900 md:inline">{identity.name}</span>
         <span className="hidden rounded-full border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-widest text-amber-800 md:inline">
-          {tierLabel(identity.tier)}
+          {identity.verified ? "Verified" : "Unverified"} · {tierLabel(identity.tier)}
         </span>
       </button>
       {menuOpen ? (
@@ -67,6 +67,10 @@ export function AccountSlot({
           <MenuLink href="/dashboard">Candidate HQ</MenuLink>
           <MenuLink href="/campaign-hub">Campaign Hub</MenuLink>
           <MenuLink href={`/profile/${identity.id}`}>View Public Profile</MenuLink>
+          {!identity.verified ? <MenuLink href="/verify">Verify identity</MenuLink> : null}
+          <p className="px-3 py-2 text-[10px] uppercase tracking-widest text-stone-500">
+            {identity.verified ? "Stripe verified voter" : "Unverified · read-only on Agenda & Q&A"}
+          </p>
           <button
             type="button"
             role="menuitem"

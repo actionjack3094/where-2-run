@@ -1,18 +1,16 @@
-import { Suspense } from "react";
-import { LoginForm } from "./login-form";
+import { redirect } from "next/navigation";
 
-export default function LoginPage() {
-  return (
-    <Suspense
-      fallback={
-        <main className="flex min-h-full w-full flex-1 flex-col items-center justify-center bg-stone-50 px-6 py-16 text-stone-900">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-600">
-            Debates access
-          </p>
-        </main>
-      }
-    >
-      <LoginForm />
-    </Suspense>
-  );
+export default async function AuthLoginAliasPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === "string") query.set(key, value);
+    else if (Array.isArray(value) && value[0]) query.set(key, value[0]);
+  }
+  const suffix = query.toString();
+  redirect(suffix ? `/login?${suffix}` : "/login");
 }

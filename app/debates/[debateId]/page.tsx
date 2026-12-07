@@ -171,7 +171,7 @@ export default async function ActiveDebatePage({ params }: ActiveDebatePageProps
   let voterVerified = false;
   if (user?.id) {
     const profile = await loadProfile(platformAdmin(), user.id).catch(() => null);
-    voterVerified = profile?.is_verified === true;
+    voterVerified = profile?.is_verified === true || profile?.tier2_status === "verified";
   }
 
   const isCandidateA = user?.id != null && user.id === debate.candidate_a_id;

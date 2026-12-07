@@ -222,7 +222,9 @@ export default async function PublicProfilePage({
             profile={arena}
             platforms={platforms}
             viewerId={viewer?.id ?? null}
-            viewerVerified={Boolean(viewerProfile?.is_verified)}
+            viewerVerified={Boolean(
+              viewerProfile?.is_verified || viewerProfile?.tier2_status === "verified",
+            )}
             volunteeredPrimaryIds={volunteeredPrimaryIds}
           />
         </div>

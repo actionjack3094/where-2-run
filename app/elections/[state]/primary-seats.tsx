@@ -29,7 +29,8 @@ export function PrimarySeats({
   signedIn: boolean;
 }) {
   const open = uniqueSeats(seats);
-  if (slug === "tx-10-dem") return <Tx10Qa seats={open} />;
+  // Signed-out demo fallback for TX-10; signed-in users get the live open seats.
+  if (slug === "tx-10-dem" && !signedIn) return <Tx10Qa seats={open} />;
   return (
     <>
       <section className="mt-10">

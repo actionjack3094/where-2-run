@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { submitCommunityPrompt, togglePromptUpvote } from "@/app/lib/actions/agenda";
+import { ReportPromptButton } from "@/components/platform/ReportPromptButton";
 import type { AgendaPrompt } from "@/lib/platform/agenda";
 import { AGENDA_CONTENT_MAX, AGENDA_TITLE_MAX } from "@/lib/platform/agenda";
 
@@ -13,31 +14,52 @@ export function DistrictAgenda({
   verified,
   signedIn,
   closed,
+  viewerId,
 }: {
   primaryId: string;
   prompts: AgendaPrompt[];
   verified: boolean;
   signedIn: boolean;
   closed: boolean;
+  viewerId: string | null;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const canWrite = signedIn && verified && !closed;
 
   return (
     <div className="mt-4 grid gap-4">
+      {!signedIn ? (
+        <p className="rounded-xl border border-amber-500/30 bg-amber-50/60 px-4 py-3 text-sm leading-6 text-stone-700">
+          Live Agenda Queue is read-only while signed out.{" "}
+          <Link href="/login" className="text-amber-800">
+            Sign in
+          </Link>{" "}
+          and verify with Stripe to upvote or file an issue.
+        </p>
+      ) : !verified ? (
+        <p className="rounded-xl border border-amber-500/30 bg-amber-50/60 px-4 py-3 text-sm leading-6 text-stone-700">
+          You can read the live queue.{" "}
+          <Link href="/verify" className="text-amber-800">
+            Verify with Stripe
+          </Link>{" "}
+          to upvote or submit a district issue.
+        </p>
+      ) : null}
+
       {prompts.length === 0 ? (
         <p className="text-sm text-stone-600">No issues filed for this primary yet.</p>
       ) : (
         prompts.map((prompt) => (
           <article key={prompt.id} className="rounded-xl border border-amber-500/30 px-4 py-4">
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="text-sm font-medium text-stone-900">{prompt.title}</h3>
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
+              <h3 className="min-w-0 text-sm font-medium text-stone-900">{prompt.title}</h3>
               <button
                 type="button"
-                disabled={closed || pendingId === prompt.id || !verified}
+                disabled={!canWrite || pendingId === prompt.id}
                 onClick={() => {
                   if (!signedIn) {
                     setError("Sign in to upvote an issue.");
@@ -58,12 +80,15 @@ export function DistrictAgenda({
                     router.refresh();
                   });
                 }}
-                className="shrink-0 rounded-full border border-amber-500/40 px-3 py-1 text-[11px] uppercase tracking-widest text-stone-700 hover:border-gold hover:text-amber-800 disabled:opacity-50"
+                className="w-full shrink-0 rounded-full border border-amber-500/40 px-3 py-1 text-[11px] uppercase tracking-widest text-stone-700 hover:border-gold hover:text-amber-800 disabled:opacity-50 sm:w-auto"
               >
                 {prompt.viewerUpvoted ? "Upvoted" : "Upvote"} {prompt.upvoteCount}
               </button>
             </div>
             <p className="mt-2 text-sm leading-6 text-stone-600">{prompt.content}</p>
+            <div className="mt-3">
+              <ReportPromptButton promptId={prompt.id} viewerId={viewerId} authorId={prompt.voterId} />
+            </div>
           </article>
         ))
       )}
@@ -73,21 +98,7 @@ export function DistrictAgenda({
 
       {closed ? (
         <p className="text-sm text-stone-600">This primary has closed. The agenda is locked.</p>
-      ) : !signedIn ? (
-        <p className="text-sm text-stone-600">
-          <Link href="/auth/login" className="text-amber-800">
-            Sign in
-          </Link>{" "}
-          to file or upvote an issue.
-        </p>
-      ) : !verified ? (
-        <p className="text-sm text-stone-600">
-          <Link href="/verify" className="text-amber-800">
-            Verify with Stripe
-          </Link>{" "}
-          to file or upvote an issue.
-        </p>
-      ) : (
+      ) : canWrite ? (
         <form
           className="grid gap-3 rounded-xl border border-amber-500/30 px-4 py-4"
           onSubmit={(event) => {
@@ -121,7 +132,7 @@ export function DistrictAgenda({
               name="title"
               required
               maxLength={AGENDA_TITLE_MAX}
-              className="rounded-lg border border-amber-500/30 bg-white px-3 py-2 text-stone-900"
+              className="w-full rounded-lg border border-amber-500/30 bg-white px-3 py-2 text-stone-900"
             />
           </label>
           <label className="grid gap-2 text-sm text-stone-600">
@@ -131,7 +142,7 @@ export function DistrictAgenda({
               required
               maxLength={AGENDA_CONTENT_MAX}
               rows={4}
-              className="rounded-lg border border-amber-500/30 bg-white px-3 py-2 text-stone-900"
+              className="w-full rounded-lg border border-amber-500/30 bg-white px-3 py-2 text-stone-900"
             />
           </label>
           <button
@@ -142,7 +153,7 @@ export function DistrictAgenda({
             {submitting ? "Filing…" : "Submit issue"}
           </button>
         </form>
-      )}
+      ) : null}
     </div>
   );
 }

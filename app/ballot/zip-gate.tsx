@@ -39,7 +39,7 @@ export function BallotZipGate({ signedOut }: { signedOut: boolean }) {
       </p>
       {signedOut ? (
         <Link
-          href="/auth/login?next=/ballot"
+          href="/login?next=/ballot"
           className="mt-6 inline-flex h-10 items-center justify-center rounded-md bg-gold-strong px-4 text-[11px] font-semibold uppercase tracking-widest text-stone-900"
         >
           Sign in

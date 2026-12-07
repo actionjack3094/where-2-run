@@ -43,6 +43,7 @@ export type NavIdentity = {
   name: string;
   avatarUrl: string | null;
   tier: CandidateTierName;
+  verified: boolean;
 };
 
 export async function loadNavIdentity(): Promise<NavIdentity | null> {
@@ -61,6 +62,7 @@ export async function loadNavIdentity(): Promise<NavIdentity | null> {
     name: displayName(profile),
     avatarUrl: profile?.avatar_url ?? null,
     tier,
+    verified: profile?.is_verified === true || profile?.tier2_status === "verified",
   };
 }
 

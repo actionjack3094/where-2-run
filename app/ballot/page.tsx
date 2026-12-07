@@ -5,6 +5,8 @@ import { electionsTabs } from "@/components/elections-tabs";
 import { LaneTabs } from "@/components/lane-tabs";
 import { loadMyBallotFeed } from "@/lib/ballot/load-district-feed";
 import { getServerUser } from "@/lib/db/supabase-server";
+import { loadTownHalls } from "@/lib/platform/town-hall";
+import { loadProfile, platformAdmin } from "@/lib/platform/records";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,19 @@ export default async function BallotPage() {
   const user = await getServerUser();
   const feed = await loadMyBallotFeed(user?.id ?? null);
   const locked = feed.signedOut || feed.needsZip;
+
+  const debateIds = feed.cards.filter((card) => card.kind === "debate").map((card) => card.id);
+  const halls = await loadTownHalls(debateIds).catch(() => new Map());
+
+  let verified = false;
+  if (user) {
+    try {
+      const profile = await loadProfile(platformAdmin(), user.id);
+      verified = Boolean(profile?.is_verified || profile?.tier2_status === "verified");
+    } catch {
+      verified = false;
+    }
+  }
 
   return (
     <main className="flex min-h-full w-full flex-1 flex-col bg-stone-50 text-stone-900">
@@ -48,7 +63,14 @@ export default async function BallotPage() {
           </p>
         ) : null}
         {feed.cards.map((card) => (
-          <BallotCard key={`${card.kind}:${card.id}`} card={card} signedIn={Boolean(user)} />
+          <BallotCard
+            key={`${card.kind}:${card.id}`}
+            card={card}
+            signedIn={Boolean(user)}
+            viewerId={user?.id ?? null}
+            verified={verified}
+            questions={card.kind === "debate" ? halls.get(card.id) ?? [] : []}
+          />
         ))}
       </div>
     </main>

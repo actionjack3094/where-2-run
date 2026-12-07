@@ -31,7 +31,7 @@ export async function ElectionRaceHub({ slug, tab }: { slug: string; tab?: strin
   if (user && hub) {
     try {
       const profile = await loadProfile(platformAdmin(), user.id);
-      verified = Boolean(profile?.is_verified);
+      verified = Boolean(profile?.is_verified || profile?.tier2_status === "verified");
       canPost = Boolean(
         profile?.onboarding_completed &&
           profile.ideology_x != null &&
@@ -75,12 +75,15 @@ export async function ElectionRaceHub({ slug, tab }: { slug: string; tab?: strin
           <>
             <PrimaryHeader hub={hub} section={section} />
             {section === "board" ? <PrimaryLeaderboard slug={hub.slug} ranked={ranked} unranked={unranked} /> : null}
-            {section === "agenda" && hub.slug === "tx-10-dem" && agenda.prompts.length === 0 ? <Tx10Agenda /> : null}
-            {section === "agenda" && !(hub.slug === "tx-10-dem" && agenda.prompts.length === 0) ? (
+            {section === "agenda" && !user && hub.slug === "tx-10-dem" && agenda.prompts.length === 0 ? (
+              <Tx10Agenda />
+            ) : null}
+            {section === "agenda" && !(!user && hub.slug === "tx-10-dem" && agenda.prompts.length === 0) ? (
               <section className="mt-10">
                 <h2 className="font-display text-xl text-stone-900">Agenda Queue</h2>
                 <p className="mt-2 text-sm leading-6 text-stone-600">
-                  Verified voters file the issues. Candidates open debates from the highest voted ones.
+                  Live district issues sorted by upvotes. Verified voters file and upvote; candidates open debates from
+                  the top of this queue.
                 </p>
                 {agenda.missing ? (
                   <p className="mt-4 text-sm text-stone-600">Apply the constituent agenda migration, then reload.</p>
@@ -91,6 +94,7 @@ export async function ElectionRaceHub({ slug, tab }: { slug: string; tab?: strin
                     verified={verified}
                     signedIn={Boolean(user)}
                     closed={hub.closed}
+                    viewerId={user?.id ?? null}
                   />
                 )}
               </section>

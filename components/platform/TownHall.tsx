@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { InfoTooltip, TOWN_HALL_TIP } from "@/components/InfoTooltip";
@@ -57,8 +58,27 @@ export function TownHall({
         <InfoTooltip label="Town Hall Q&A" text={TOWN_HALL_TIP} />
       </h3>
       <p className="mt-2 text-sm leading-6 text-stone-600">
-        Verified voters ask one question. The two candidates reply. Voters do not reply to each other.
+        Verified voters ask one question. Only the two debate candidates can reply. There is no voter-to-voter reply
+        thread.
       </p>
+      {viewerId == null ? (
+        <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-50/50 px-3 py-2 text-sm leading-6 text-stone-700">
+          Live Q&A is read-only while signed out.{" "}
+          <Link href="/login" className="text-amber-800">
+            Sign in
+          </Link>{" "}
+          and verify to ask one question.
+        </p>
+      ) : !verified && !seated ? (
+        <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-50/50 px-3 py-2 text-sm leading-6 text-stone-700">
+          <Link href="/verify" className="text-amber-800">
+            Verify with Stripe
+          </Link>{" "}
+          to ask a question. Candidate replies stay visible to everyone.
+        </p>
+      ) : alreadyAsked && !seated ? (
+        <p className="mt-3 text-sm leading-6 text-stone-600">You already filed your one question on this debate.</p>
+      ) : null}
       {questions.length === 0 ? (
         <p className="mt-3 text-sm text-stone-600">No questions yet.</p>
       ) : (
@@ -92,12 +112,12 @@ export function TownHall({
                     }}
                   >
                     <label className="grid gap-2 text-sm text-stone-600">
-                      Reply
+                      Candidate reply
                       <textarea
                         name="answer"
                         required
                         rows={3}
-                        className="rounded-lg border border-amber-500/30 bg-white px-3 py-2 text-sm text-stone-900"
+                        className="w-full rounded-lg border border-amber-500/30 bg-white px-3 py-2 text-sm text-stone-900"
                       />
                     </label>
                     <button
@@ -136,7 +156,7 @@ export function TownHall({
               rows={3}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              className="rounded-lg border border-amber-500/30 bg-white px-3 py-2 text-sm text-stone-900"
+              className="w-full rounded-lg border border-amber-500/30 bg-white px-3 py-2 text-sm text-stone-900"
             />
           </label>
           <div className="flex items-center justify-between gap-3">

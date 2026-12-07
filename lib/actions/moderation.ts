@@ -170,6 +170,50 @@ export async function reportDebate(
   return { message: "Report filed." };
 }
 
+export async function reportCommunityPrompt(
+  promptId: string,
+  reasonText: string,
+): Promise<ModerationResult> {
+  const reporterId = await requireActionUserId();
+  if (!reporterId) return { error: "Sign in to report an issue." };
+  if (!isUuid(promptId)) return { error: "That issue is not on the agenda." };
+
+  const reason = cleanReportReason(reasonText);
+  if (!reason) return { error: "Add a short reason for the report." };
+
+  const admin = platformAdmin();
+  const prompt = await admin
+    .from("community_prompts")
+    .select("id, voter_id, primary_id")
+    .eq("id", promptId)
+    .maybeSingle();
+  if (prompt.error) {
+    if (isMissingSchema(prompt.error)) return { error: "Apply the constituent agenda migration, then reload." };
+    return { error: prompt.error.message };
+  }
+  const row = prompt.data as { id: string; voter_id: string; primary_id: string } | null;
+  if (!row) return { error: "That issue is not on the agenda." };
+  if (row.voter_id === reporterId) return { error: "You cannot report your own issue." };
+
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.from("flagged_content").insert({
+    reporter_id: reporterId,
+    debate_id: null,
+    prompt_id: promptId,
+    offender_id: row.voter_id,
+    reason,
+    status: "pending",
+  });
+  if (error) {
+    if (isMissingSchema(error)) return { error: "Apply the civic moderation migration, then reload." };
+    return { error: error.message };
+  }
+
+  revalidatePath("/admin/moderation");
+  revalidatePath("/elections");
+  return { message: "Report filed." };
+}
+
 export async function dismissFlag(flagId: string): Promise<ModerationResult> {
   if (!isUuid(flagId)) return { error: "That report is already closed." };
   const gate = await requireModerator();

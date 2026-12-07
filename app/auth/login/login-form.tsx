@@ -3,8 +3,9 @@
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/lib/db/supabase";
 import { hasStanceVector } from "@/lib/ideology/stance";
+import { createClient } from "@/lib/supabase/client";
+import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 
 type Mode = "sign-in" | "create-account";
@@ -35,8 +36,8 @@ export function LoginForm() {
   const signingIn = mode === "sign-in";
   const submitLabel = signingIn ? "Sign In" : "Create Account";
 
-  async function routeAfterAuth(userId: string) {
-    const { data, error: profileError } = await supabase
+  async function routeAfterAuth(userId: string, client: ReturnType<typeof createClient>) {
+    const { data, error: profileError } = await client
       .from("users")
       .select("stance_vector")
       .eq("id", userId)
@@ -66,10 +67,26 @@ export function LoginForm() {
     setError(null);
     setNotice(null);
 
-    const credentials = { email: email.trim(), password };
+    if (!hasSupabaseEnv()) {
+      setError("Supabase is not configured yet. Demo mode is read-only until env vars are set.");
+      setBusy(false);
+      return;
+    }
+
+    const supabase = createClient();
+    const credentials = {
+      email: email.trim(),
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/confirm?next=/`,
+      },
+    };
 
     if (signingIn) {
-      const { data, error: authError } = await supabase.auth.signInWithPassword(credentials);
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: credentials.email,
+        password: credentials.password,
+      });
       if (authError) {
         setError(authError.message);
         setBusy(false);
@@ -83,7 +100,7 @@ export function LoginForm() {
         return;
       }
 
-      await routeAfterAuth(userId);
+      await routeAfterAuth(userId, supabase);
       return;
     }
 
@@ -107,7 +124,7 @@ export function LoginForm() {
     }
 
     const userId = data.user?.id ?? data.session.user.id;
-    await routeAfterAuth(userId);
+    await routeAfterAuth(userId, supabase);
   }
 
   function switchMode(next: Mode) {

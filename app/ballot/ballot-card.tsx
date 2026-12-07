@@ -3,16 +3,52 @@ import { BallotReactions } from "@/app/ballot/ballot-reactions";
 import { StandingBadge } from "@/app/ballot/standing-badge";
 import { SupportPledgeButton } from "@/app/ballot/support-pledge";
 import { CandidateAvatar } from "@/components/profile/CandidateAvatar";
+import { TownHall } from "@/components/platform/TownHall";
 import type { BallotDebateCard, BallotFeedCard, BallotPerson, BallotStatementCard } from "@/lib/ballot/load-district-feed";
+import type { TownHallQuestion } from "@/lib/platform/town-hall";
 
 const sans = { fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif" };
 
-export function BallotCard({ card, signedIn }: { card: BallotFeedCard; signedIn: boolean }) {
-  if (card.kind === "debate") return <DebateCard card={card} signedIn={signedIn} />;
+export function BallotCard({
+  card,
+  signedIn,
+  viewerId,
+  verified,
+  questions,
+}: {
+  card: BallotFeedCard;
+  signedIn: boolean;
+  viewerId: string | null;
+  verified: boolean;
+  questions: TownHallQuestion[];
+}) {
+  if (card.kind === "debate") {
+    return (
+      <DebateCard
+        card={card}
+        signedIn={signedIn}
+        viewerId={viewerId}
+        verified={verified}
+        questions={questions}
+      />
+    );
+  }
   return <StatementCard card={card} signedIn={signedIn} />;
 }
 
-function DebateCard({ card, signedIn }: { card: BallotDebateCard; signedIn: boolean }) {
+function DebateCard({
+  card,
+  signedIn,
+  viewerId,
+  verified,
+  questions,
+}: {
+  card: BallotDebateCard;
+  signedIn: boolean;
+  viewerId: string | null;
+  verified: boolean;
+  questions: TownHallQuestion[];
+}) {
   return (
     <article className="border-b border-stone-200 px-4 py-5" data-ballot-kind="debate" data-debate-id={card.id}>
       <h2 className="text-[15px] font-semibold leading-6 text-stone-900" style={sans}>
@@ -26,9 +62,19 @@ function DebateCard({ card, signedIn }: { card: BallotDebateCard; signedIn: bool
       <BallotReactions
         upvotes={card.upvotes}
         resonance={card.resonance}
-        questionCount={card.questionCount}
+        questionCount={questions.length || card.questionCount}
         href={card.href}
       />
+      <div id={`questions-${card.id}`} className="mt-2">
+        <TownHall
+          debateId={card.id}
+          questions={questions}
+          viewerId={viewerId}
+          verified={verified}
+          candidateAId={card.sideA.id}
+          candidateBId={card.sideB.id}
+        />
+      </div>
     </article>
   );
 }
