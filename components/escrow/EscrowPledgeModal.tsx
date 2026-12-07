@@ -62,7 +62,7 @@ export function EscrowPledgeModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="escrow-pledge-title"
-        className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-amber-200 p-6"
+        className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-4 shadow-xl sm:p-6"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="escrow-pledge-title" className="font-display text-xl font-semibold tracking-tight text-stone-900">
@@ -75,7 +75,7 @@ export function EscrowPledgeModal({
           charged.
         </p>
         <p className="mb-2 text-[11px] font-medium uppercase tracking-widest text-stone-500">Pledge amount</p>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {PLEDGE_AMOUNTS.map((value) => {
             const selected = value === amount;
             return (
@@ -96,12 +96,12 @@ export function EscrowPledgeModal({
             );
           })}
         </div>
-        <div className="mt-6 flex items-center justify-end gap-2">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             onClick={close}
             disabled={pending}
-            className="rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-50 disabled:opacity-50"
+            className="w-full rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-50 disabled:opacity-50 sm:w-auto"
           >
             Cancel
           </button>
@@ -110,7 +110,7 @@ export function EscrowPledgeModal({
             onClick={authorize}
             disabled={pending}
             aria-busy={pending}
-            className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60"
+            className="w-full rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60 sm:w-auto"
           >
             {pending ? "Authorizing…" : `Authorize $${amount} Pledge`}
           </button>

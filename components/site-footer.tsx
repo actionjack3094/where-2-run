@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResetDemoButton } from "@/components/demo/ResetDemoButton";
 
 const links = [
   { href: "/", label: "Elections" },
@@ -37,6 +38,7 @@ export function SiteFooter() {
               {link.label}
             </Link>
           ))}
+          <ResetDemoButton />
         </nav>
       </div>
     </footer>

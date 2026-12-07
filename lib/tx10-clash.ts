@@ -5,16 +5,31 @@ import { useSyncExternalStore } from "react";
 export const LENA_AR_KEY = "lena_tx10_ar";
 export const CALEB_AR_KEY = "caleb_tx10_ar";
 export const CLASH_SCORED_KEY = "tx10_clash_scored";
+export const LENA_AR_BASE = 1340;
+export const CALEB_AR_BASE = 1410;
+export const LENA_MATCH_BASE = 92;
+export const LENA_MATCH_SCORED = 94;
 
-const OPEN = { scored: false, lenaAr: 1340, calebAr: 1410, lenaMatch: 92 };
-const SCORED = { scored: true, lenaAr: 1380, calebAr: 1380, lenaMatch: 94 };
+const OPEN = { scored: false, lenaAr: LENA_AR_BASE, calebAr: CALEB_AR_BASE, lenaMatch: LENA_MATCH_BASE };
+const SCORED = { scored: true, lenaAr: 1380, calebAr: 1380, lenaMatch: LENA_MATCH_SCORED };
 
 export type Tx10Clash = typeof OPEN;
+
+function readArenaRating(key: string, fallback: number) {
+  const value = Number(window.localStorage.getItem(key));
+  return Number.isFinite(value) ? Math.round(value) : fallback;
+}
 
 export function readTx10Clash(): Tx10Clash {
   if (typeof window === "undefined") return OPEN;
   try {
-    return window.localStorage.getItem(CLASH_SCORED_KEY) === "true" ? SCORED : OPEN;
+    const scored = window.localStorage.getItem(CLASH_SCORED_KEY) === "true";
+    return {
+      scored,
+      lenaAr: readArenaRating(LENA_AR_KEY, scored ? SCORED.lenaAr : OPEN.lenaAr),
+      calebAr: readArenaRating(CALEB_AR_KEY, scored ? SCORED.calebAr : OPEN.calebAr),
+      lenaMatch: scored ? SCORED.lenaMatch : OPEN.lenaMatch,
+    };
   } catch {
     return OPEN;
   }

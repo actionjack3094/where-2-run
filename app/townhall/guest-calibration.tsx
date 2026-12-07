@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  DEMO_CALIBRATION_ANSWERS_KEY,
+  DEMO_CALIBRATION_KEY,
+  readLocalJson,
+  writeLocalJson,
+} from "@/lib/demo-state";
 
 const STEPS = [-1, -0.5, 0, 0.5, 1] as const;
 const LABELS = ["Oppose", "Lean no", "Unsure", "Lean yes", "Support"] as const;
@@ -41,7 +47,14 @@ function signed(value: number) {
 
 export function GuestCalibration() {
   const router = useRouter();
-  const [stances, setStances] = useState<(number | null)[]>([null, null, null]);
+  const [stances, setStances] = useState<(number | null)[]>(() =>
+    readLocalJson<(number | null)[]>(DEMO_CALIBRATION_ANSWERS_KEY, [null, null, null]),
+  );
+
+  useEffect(() => {
+    writeLocalJson(DEMO_CALIBRATION_ANSWERS_KEY, stances);
+  }, [stances]);
+
   let x = 0;
   let y = 0;
   let count = 0;
@@ -79,7 +92,7 @@ export function GuestCalibration() {
                       onClick={() =>
                         setStances((current) => current.map((value, item) => (item === index ? step : value)))
                       }
-                      className={`rounded-lg border px-1 py-2 text-[11px] font-semibold ${
+                      className={`min-w-0 rounded-lg border px-1 py-2 text-[10px] leading-tight font-semibold sm:text-[11px] ${
                         selected
                           ? "border-amber-600 bg-amber-100 text-amber-900"
                           : "border-stone-200 text-stone-600 hover:border-stone-300"
@@ -101,7 +114,10 @@ export function GuestCalibration() {
         {count === QUESTIONS.length ? (
           <button
             type="button"
-            onClick={() => router.push("/?calibrated=true")}
+            onClick={() => {
+              window.localStorage.setItem(DEMO_CALIBRATION_KEY, "true");
+              router.push("/?calibrated=true");
+            }}
             className="mt-4 inline-flex h-11 w-fit items-center justify-center rounded-md bg-stone-900 px-5 text-[11px] font-semibold uppercase tracking-widest text-stone-50"
           >
             Unlock Matched Primaries (Enter at 1,000 AR)

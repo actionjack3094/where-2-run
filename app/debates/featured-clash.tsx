@@ -56,7 +56,7 @@ export function FeaturedClash() {
         <p className="mt-3 text-sm leading-6 text-stone-800">{filed}</p>
       ) : (
         <div>
-          <button type="button" className={`${CTA} mt-4`} onClick={() => setComposing(true)}>
+          <button type="button" className={`${CTA} mt-4 w-full justify-center sm:w-auto`} onClick={() => setComposing(true)}>
             Post Rebuttal (+54 AR at stake)
           </button>
           {composing ? (
@@ -69,7 +69,7 @@ export function FeaturedClash() {
                   rows={5}
                   onChange={(event) => setDraft(event.target.value)}
                   placeholder="Answer Caleb on TX-10 zoning reform."
-                  className="rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
                 />
               </label>
               <span className="text-xs text-stone-500">{draft.length.toLocaleString("en-US")} / 1,000 character limit</span>
@@ -77,13 +77,13 @@ export function FeaturedClash() {
                 <button
                   type="button"
                   onClick={() => setDraft(SAMPLE)}
-                  className="rounded-md border border-amber-600 px-3 py-2 text-xs font-bold uppercase tracking-wider text-amber-800"
+                  className="w-full rounded-md border border-amber-600 px-3 py-2 text-xs font-bold uppercase tracking-wider text-amber-800 sm:w-auto"
                 >
                   Load Sample TX-10 Zoning Rebuttal
                 </button>
                 <button
                   type="button"
-                  className={CTA}
+                  className={`${CTA} w-full justify-center sm:w-auto`}
                   disabled={!draft.trim()}
                   onClick={() => {
                     writeClashScored();
@@ -111,7 +111,7 @@ export function FeaturedClash() {
           </ul>
           <Link
             href={LENA_CANDIDATE_HREF}
-            className="mt-4 inline-flex rounded-md bg-emerald-700 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-emerald-800"
+            className="mt-4 inline-flex w-full justify-center rounded-md bg-emerald-700 px-4 py-2 text-center text-xs font-bold uppercase tracking-wider text-white hover:bg-emerald-800 sm:w-auto"
           >
             View Updated Contender Dossier -&gt;
           </Link>
