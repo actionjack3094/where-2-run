@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { notifyChallengeAccepted, notifyExpiringSeats } from "@/lib/actions/notifications";
 import { BOT_SPAR_GRACE_MS, sparDueBotSeats, triggerBotSparring } from "@/lib/ai/bots";
 import { adjudicateDebate } from "@/lib/ai/judge";
+import { evaluateDebate } from "@/lib/actions/evaluate-debate";
 import { isDevelopment } from "@/lib/ai/provider";
 import { isUuid } from "@/lib/arena/display";
 import { requireActionUserId } from "@/lib/arena/auth";
@@ -621,14 +622,16 @@ export async function submitRebuttal(debateId: string, stanceText: string): Prom
     }
 
     try {
-      const judged = await adjudicateDebate(debate.id);
-      await incrementDebatesLogged(session.admin, debate.primary_id, [
-        debate.candidate_a_id,
-        debate.candidate_b_id ?? session.userId,
-      ]);
+      const scored = await evaluateDebate(debate.id);
+      if (scored.error || !scored.judgmentA || !scored.judgmentB) {
+        const judged = await adjudicateDebate(debate.id);
+        refreshArena();
+        const mine = session.userId === debate.candidate_a_id ? judged.a : judged.b;
+        return { judgment: mine, message: "The exchange is closed." };
+      }
       refreshArena();
-      const mine = session.userId === debate.candidate_a_id ? judged.a : judged.b;
-      return { judgment: mine, message: "The exchange is closed." };
+      const mine = session.userId === debate.candidate_a_id ? scored.judgmentA : scored.judgmentB;
+      return { judgment: mine, message: "The exchange is closed. Civic rubric scored." };
     } catch (caught) {
       await session.admin
         .from("arena_debates")
@@ -667,13 +670,14 @@ async function fileLegacyRebuttal(
   if (error) return { error: error.message };
   if (!filed) return { error: "That seat is not waiting on a rebuttal." };
   try {
-    const judged = await adjudicateDebate(debate.id);
-    await incrementDebatesLogged(session.admin, debate.primary_id, [
-      debate.candidate_a_id,
-      session.userId,
-    ]);
+    const scored = await evaluateDebate(debate.id);
+    if (scored.error || !scored.judgmentB) {
+      const judged = await adjudicateDebate(debate.id);
+      refreshArena();
+      return { judgment: judged.b, message: "The exchange is closed." };
+    }
     refreshArena();
-    return { judgment: judged.b, message: "The exchange is closed." };
+    return { judgment: scored.judgmentB, message: "The exchange is closed. Civic rubric scored." };
   } catch (caught) {
     await session.admin
       .from("arena_debates")

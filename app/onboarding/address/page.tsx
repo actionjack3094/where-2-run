@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AddressForm } from "@/app/onboarding/address/address-form";
+import { FindExactBallotBar } from "@/components/ballot/FindExactBallotBar";
+import { StagingVerifyButton } from "@/components/platform/StagingVerifyButton";
+import { stagingVerifyEnabled } from "@/lib/staging";
 import { districtsFromOcdIds } from "@/lib/civic/voter-districts";
 import { isMissingSchema } from "@/lib/db/schema-errors";
 import { createAdminClient } from "@/lib/db/supabase-admin";
@@ -57,7 +60,13 @@ export default async function AddressOnboardingPage() {
             Ideology diagnostic
           </Link>
         </header>
+        <div className="mt-8 rounded-2xl border border-amber-500/30 bg-white">
+          <FindExactBallotBar signedIn />
+        </div>
         <AddressForm initial={initial} />
+        <div className="mt-8">
+          <StagingVerifyButton enabled={stagingVerifyEnabled()} />
+        </div>
       </div>
     </main>
   );

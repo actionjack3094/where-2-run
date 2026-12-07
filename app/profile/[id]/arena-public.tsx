@@ -4,6 +4,7 @@ import { ProfileHistory } from "@/app/profile/[id]/profile-history";
 import { ProfileSections } from "@/app/profile/[id]/profile-sections";
 import { IdeologyCompass, compassFromPlane } from "@/components/IdeologyCompass";
 import { IDEOLOGY_COMPASS_TIP, InfoTooltip } from "@/components/InfoTooltip";
+import { StagingVerifyButton } from "@/components/platform/StagingVerifyButton";
 import { CandidateAvatar } from "@/components/profile/CandidateAvatar";
 import { MatchConfidence } from "@/components/ballot/MatchConfidence";
 import { PledgeDecisions } from "@/components/pledges/PledgeDecisions";
@@ -18,12 +19,14 @@ export function ArenaPublicProfileView({
   viewerId = null,
   viewerVerified = false,
   volunteeredPrimaryIds = [],
+  stagingVerify = false,
 }: {
   profile: ArenaPublicProfile;
   platforms?: PublishedPlatform[];
   viewerId?: string | null;
   viewerVerified?: boolean;
   volunteeredPrimaryIds?: string[];
+  stagingVerify?: boolean;
 }) {
   return (
     <>
@@ -39,6 +42,11 @@ export function ArenaPublicProfileView({
         ) : null}
         {profile.bio ? <p className="mt-4 max-w-xl text-sm leading-6 text-stone-600">{profile.bio}</p> : null}
       </header>
+      {viewerId === profile.id && !viewerVerified ? (
+        <div className="mt-6">
+          <StagingVerifyButton enabled={stagingVerify} />
+        </div>
+      ) : null}
 
       {profile.ideologyX != null && profile.ideologyY != null ? (
         <MatchConfidence percent={null} stale={stanceIsStale(profile.lastStanceAt)} />

@@ -73,6 +73,8 @@ export type AccountProfile = {
   confidence_score?: number | null;
   /** Five-digit ZIP used for local ballot access. */
   voting_zip_code?: string | null;
+  /** Congressional / local district code from address resolution. */
+  district_code?: string | null;
   onboarding_completed: boolean;
   /** Stripe KYC. Required to rank or claim candidate status. */
   is_verified: boolean;
@@ -147,6 +149,18 @@ export interface PrimaryPledge {
   donor_type: "individual" | "pac" | "civic_sponsor" | string;
   amount_cents: number;
   status: "pledged" | "released" | "refunded" | string;
+  created_at: string;
+}
+
+export interface CivicDebateEvaluation {
+  id: string;
+  debate_id: string;
+  candidate_id: string;
+  policy_specificity: number;
+  prompt_directness: number;
+  evidence_civic_tone: number;
+  total_score: number;
+  source: "openai" | "heuristic" | string;
   created_at: string;
 }
 
@@ -275,6 +289,22 @@ export interface ArenaDebate {
   candidate_a_score: number | null;
   /** Internal. Do not select for client responses. */
   candidate_b_score: number | null;
+  /** Public civic rubric for candidate A (Clash UI). */
+  rubric_a?: {
+    policy_specificity?: number;
+    prompt_directness?: number;
+    evidence_civic_tone?: number;
+    total?: number;
+  } | null;
+  /** Public civic rubric for candidate B (Clash UI). */
+  rubric_b?: {
+    policy_specificity?: number;
+    prompt_directness?: number;
+    evidence_civic_tone?: number;
+    total?: number;
+  } | null;
+  elo_delta_a?: number | null;
+  elo_delta_b?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -1809,6 +1839,21 @@ export interface Database {
             referencedColumns: ["id"];
           },
         ];
+      };
+      civic_debate_evaluations: {
+        Row: CivicDebateEvaluation;
+        Insert: Partial<CivicDebateEvaluation> &
+          Pick<
+            CivicDebateEvaluation,
+            | "debate_id"
+            | "candidate_id"
+            | "policy_specificity"
+            | "prompt_directness"
+            | "evidence_civic_tone"
+            | "total_score"
+          >;
+        Update: Partial<CivicDebateEvaluation>;
+        Relationships: [];
       };
       debate_prompts: {
         Row: DebatePrompt;

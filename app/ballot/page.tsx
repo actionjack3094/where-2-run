@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { BallotCard } from "@/app/ballot/ballot-card";
+import { FindExactBallotBar } from "@/components/ballot/FindExactBallotBar";
 import { LocalBallot } from "@/components/ballot/local-ballot";
+import { StagingVerifyButton } from "@/components/platform/StagingVerifyButton";
 import { electionsTabs } from "@/components/elections-tabs";
 import { LaneTabs } from "@/components/lane-tabs";
+import { stagingVerifyEnabled } from "@/lib/staging";
 import { loadMyBallotFeed } from "@/lib/ballot/load-district-feed";
 import { getServerUser } from "@/lib/db/supabase-server";
 import { loadTownHalls } from "@/lib/platform/town-hall";
@@ -53,6 +56,12 @@ export default async function BallotPage() {
         <LaneTabs label="Elections" tabs={electionsTabs("ballot")} />
       </div>
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
+        <FindExactBallotBar signedIn={Boolean(user)} />
+        {user && !verified ? (
+          <div className="border-b border-stone-200 px-4 py-4">
+            <StagingVerifyButton enabled={stagingVerifyEnabled()} />
+          </div>
+        ) : null}
         {feed.notice ? (
           <p className="border-b border-stone-200 px-4 py-3 text-sm leading-6 text-stone-600">{feed.notice}</p>
         ) : null}

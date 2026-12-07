@@ -57,7 +57,8 @@ export function LoginForm() {
       return;
     }
 
-    router.push("/onboarding");
+    // New accounts confirm name + district before the ideology diagnostic.
+    router.push("/onboarding/setup");
     router.refresh();
   }
 

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { submitCandidateAnswer, submitConstituentQuestion } from "@/app/lib/actions/qa";
+import { RubricBreakdown } from "@/components/platform/RubricBreakdown";
+import { ScoreDebateButton } from "@/components/platform/ScoreDebateButton";
 import { ShareButton } from "@/components/platform/ShareButton";
 import { CandidateAvatar } from "@/components/profile/CandidateAvatar";
 import { submitClashRebuttal, toggleQuestionUpvote } from "@/lib/actions/clash-room";
@@ -84,6 +86,33 @@ export function ClashExperience({ view }: { view: ClashRoomView }) {
             </article>
           )}
         </section>
+
+        {view.rubricA && view.rubricB ? (
+          <section className="mt-8" aria-label="Civic rubric">
+            <h2 className="font-display text-xl text-stone-900">Civic rubric & Arena Rank</h2>
+            <p className="mt-2 text-sm leading-6 text-stone-600">
+              Policy Specificity, Prompt Directness, and Evidence & Civic Tone. Arena Rank delta shown as +AR.
+            </p>
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <RubricBreakdown name={view.sideA.name} rubric={view.rubricA} eloDelta={view.eloDeltaA} />
+              <RubricBreakdown
+                name={view.sideB?.name ?? "Challenger"}
+                rubric={view.rubricB}
+                eloDelta={view.eloDeltaB}
+              />
+            </div>
+          </section>
+        ) : view.canScore ? (
+          <section className="mt-8 rounded-xl border border-amber-500/30 bg-white px-4 py-4">
+            <h2 className="text-sm font-semibold text-stone-900">Score this exchange</h2>
+            <p className="mt-2 text-sm text-stone-600">
+              Both stances are in. Run the live civic rubric to update Arena Rank.
+            </p>
+            <div className="mt-3">
+              <ScoreDebateButton debateId={view.id} />
+            </div>
+          </section>
+        ) : null}
 
         <ConstituentHub view={view} locked={stage === "locked"} />
       </div>

@@ -13,6 +13,8 @@ import {
   type ClashWindow,
   type FloorStatus,
 } from "@/lib/debates/clash-room";
+import { parseStoredRubric } from "@/components/platform/RubricBreakdown";
+import type { CivicRubric } from "@/lib/actions/evaluate-debate";
 import { displayName, loadHomeOcdIds, loadProfiles, platformAdmin, type PlatformAdmin, type PlatformProfile } from "@/lib/platform/records";
 
 export type ClashParticipantView = {
@@ -54,10 +56,15 @@ export type ClashRoomView = {
   viewerInDistrict: boolean;
   canAsk: boolean;
   questions: ClashQuestionView[];
+  rubricA: CivicRubric | null;
+  rubricB: CivicRubric | null;
+  eloDeltaA: number | null;
+  eloDeltaB: number | null;
+  canScore: boolean;
 };
 
 const FULL_COLUMNS =
-  "id, primary_id, prompt_id, candidate_a_id, candidate_b_id, stance_a, stance_b, status, clash_stage, rebuttal_expires_at, seat_locked_until, round_transcript";
+  "id, primary_id, prompt_id, candidate_a_id, candidate_b_id, stance_a, stance_b, status, clash_stage, rebuttal_expires_at, seat_locked_until, round_transcript, rubric_a, rubric_b, elo_delta_a, elo_delta_b";
 
 const BASE_COLUMNS =
   "id, primary_id, prompt_id, candidate_a_id, candidate_b_id, stance_a, stance_b, status, seat_locked_until";
@@ -75,6 +82,10 @@ type DebateRow = {
   rebuttal_expires_at?: string | null;
   seat_locked_until?: string | null;
   round_transcript?: unknown;
+  rubric_a?: unknown;
+  rubric_b?: unknown;
+  elo_delta_a?: number | null;
+  elo_delta_b?: number | null;
 };
 
 export async function viewerIsInDistrict(userId: string, ocdId: string | null) {
@@ -185,6 +196,10 @@ export async function loadClashRoom(debateId: string): Promise<ClashRoomView | n
       };
     };
 
+    const rubricA = parseStoredRubric(debate.rubric_a);
+    const rubricB = parseStoredRubric(debate.rubric_b);
+    const bothStances = Boolean(debate.stance_a?.trim() && debate.stance_b?.trim());
+
     return {
       id: debate.id,
       badge: primaryDistrictBadge({
@@ -202,6 +217,11 @@ export async function loadClashRoom(debateId: string): Promise<ClashRoomView | n
       viewerInDistrict: viewerInside,
       canAsk: window !== "locked" && viewerInside && !seated && !alreadyAsked,
       questions: questions.rows,
+      rubricA,
+      rubricB,
+      eloDeltaA: debate.elo_delta_a ?? null,
+      eloDeltaB: debate.elo_delta_b ?? null,
+      canScore: bothStances && (!rubricA || !rubricB),
     };
   } catch (caught) {
     const message = caught instanceof Error ? caught.message : "";
@@ -213,7 +233,9 @@ export async function loadClashRoom(debateId: string): Promise<ClashRoomView | n
 async function loadDebate(admin: PlatformAdmin, debateId: string) {
   const full = await admin.from("arena_debates").select(FULL_COLUMNS).eq("id", debateId).maybeSingle();
   if (!full.error) return (full.data as DebateRow | null) ?? null;
-  if (!isMissingSchema(full.error)) throw new Error(full.error.message);
+  if (!isMissingSchema(full.error) && !/rubric_a|elo_delta|column/i.test(full.error.message)) {
+    throw new Error(full.error.message);
+  }
   const base = await admin.from("arena_debates").select(BASE_COLUMNS).eq("id", debateId).maybeSingle();
   if (base.error) {
     if (isMissingSchema(base.error)) return null;

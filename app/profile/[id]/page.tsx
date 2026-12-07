@@ -226,6 +226,11 @@ export default async function PublicProfilePage({
               viewerProfile?.is_verified || viewerProfile?.tier2_status === "verified",
             )}
             volunteeredPrimaryIds={volunteeredPrimaryIds}
+            stagingVerify={
+              process.env.NEXT_PUBLIC_ENABLE_STAGING_VERIFY === "true" ||
+              process.env.VERCEL_ENV !== "production" ||
+              process.env.NODE_ENV !== "production"
+            }
           />
         </div>
       </main>
