@@ -28,6 +28,11 @@ import {
   type PlatformAdmin,
   type PlatformProfile,
 } from "@/lib/platform/records";
+import { normalizeOutlookTier } from "@/lib/platform/outlook";
+import {
+  parsePoolSplit,
+  statutoryFilingBenchmark,
+} from "@/lib/platform/primary-pool";
 import type { ArenaCard, BallotComment, BallotMatch, PrimaryHub } from "@/lib/platform/types";
 import type { DebatePrompt, Primary } from "@/types/database.types";
 
@@ -547,6 +552,41 @@ export async function loadPrimaryHub(slug: string): Promise<PrimaryHub | null> {
     ]),
   );
 
+  const pledges = await admin
+    .from("primary_pledges")
+    .select("candidate_id, donor_type, amount_cents, status")
+    .eq("primary_id", primary.id)
+    .eq("status", "pledged");
+  let grassrootsCents = 0;
+  let pacCents = 0;
+  const byCandidate = new Map<string, { amountCents: number; grassrootsCents: number; pacCents: number }>();
+  if (!pledges.error) {
+    for (const row of (pledges.data ?? []) as {
+      candidate_id: string | null;
+      donor_type: string;
+      amount_cents: number;
+    }[]) {
+      const amount = Number(row.amount_cents ?? 0);
+      const isPac = row.donor_type === "pac" || row.donor_type === "civic_sponsor";
+      if (isPac) pacCents += amount;
+      else grassrootsCents += amount;
+      if (!row.candidate_id) continue;
+      const current = byCandidate.get(row.candidate_id) ?? {
+        amountCents: 0,
+        grassrootsCents: 0,
+        pacCents: 0,
+      };
+      current.amountCents += amount;
+      if (isPac) current.pacCents += amount;
+      else current.grassrootsCents += amount;
+      byCandidate.set(row.candidate_id, current);
+    }
+  }
+
+  const filingFeeCents =
+    Number(primary.filing_fee_cents ?? 0) ||
+    statutoryFilingBenchmark(primary.level, primary.office_name);
+
   return {
     id: primary.id,
     slug: primary.slug,
@@ -570,6 +610,19 @@ export async function loadPrimaryHub(slug: string): Promise<PrimaryHub | null> {
     openSeats: open.map((debate) =>
       card(debate, primary, openProfiles, prompts.get(debate.prompt_id) ?? "Open question"),
     ),
+    partisanLean: primary.partisan_lean ?? null,
+    incumbentStatus: primary.incumbent_status ?? null,
+    outlookTier: normalizeOutlookTier(primary.general_outlook_tier),
+    winRange: primary.general_win_range ?? null,
+    filingFeeCents,
+    filingDeadline: primary.filing_deadline ?? null,
+    poolTotalCents: Number(primary.pool_total_cents ?? 0),
+    poolSplit: parsePoolSplit(primary.pool_split_json),
+    fundingMix: { grassrootsCents, pacCents },
+    candidatePledges: [...byCandidate.entries()].map(([candidateId, amounts]) => ({
+      candidateId,
+      ...amounts,
+    })),
   };
 }
 

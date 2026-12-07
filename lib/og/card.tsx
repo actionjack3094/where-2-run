@@ -10,6 +10,8 @@ export type OgCard =
       rightName: string;
       leftElo: number;
       rightElo: number;
+      district?: string | null;
+      poolTotal?: string | null;
     }
   | {
       kind: "candidate";
@@ -20,6 +22,16 @@ export type OgCard =
   | {
       kind: "rankings";
       rows: { name: string; elo: number }[];
+    }
+  | {
+      kind: "primary";
+      district: string;
+      prompt: string;
+      leftName: string;
+      rightName: string;
+      leftElo: number;
+      rightElo: number;
+      poolTotal: string;
     };
 
 export function clip(value: string, max: number) {
@@ -91,7 +103,7 @@ function Frame({
 export function OgCardImage({ card }: { card: OgCard }) {
   if (card.kind === "debate") {
     return (
-      <Frame eyebrow="Debate matchup" title={clip(card.topic, 72)}>
+      <Frame eyebrow={card.district ? `Debate · ${clip(card.district, 36)}` : "Debate matchup"} title={clip(card.topic, 72)}>
         <div
           style={{
             display: "flex",
@@ -113,6 +125,43 @@ export function OgCardImage({ card }: { card: OgCard }) {
               {`Civic Standing ${card.rightElo}`}
             </div>
           </div>
+        </div>
+        {card.poolTotal ? (
+          <div style={{ display: "flex", marginTop: 36, fontSize: 24, color: "#e8d5a3" }}>
+            {`Primary pool ${card.poolTotal}`}
+          </div>
+        ) : null}
+      </Frame>
+    );
+  }
+
+  if (card.kind === "primary") {
+    return (
+      <Frame eyebrow={`Primary Hub · ${clip(card.district, 40)}`} title={clip(card.prompt, 72)}>
+        <div
+          style={{
+            display: "flex",
+            marginTop: 40,
+            justifyContent: "space-between",
+            fontSize: 28,
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex" }}>{clip(card.leftName, 28)}</div>
+            <div style={{ display: "flex", marginTop: 8, color: "#e8d5a3", fontSize: 20 }}>
+              {`AR ${card.leftElo}`}
+            </div>
+          </div>
+          <div style={{ display: "flex", color: "#a1a1aa" }}>vs</div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+            <div style={{ display: "flex" }}>{clip(card.rightName, 28)}</div>
+            <div style={{ display: "flex", marginTop: 8, color: "#e8d5a3", fontSize: 20 }}>
+              {`AR ${card.rightElo}`}
+            </div>
+          </div>
+        </div>
+        <div style={{ display: "flex", marginTop: 36, fontSize: 26, color: "#e8d5a3" }}>
+          {`Live primary pool ${card.poolTotal}`}
         </div>
       </Frame>
     );

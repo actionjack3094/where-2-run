@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { InfoTooltip, TOWN_HALL_TIP } from "@/components/InfoTooltip";
+import { ShareButton } from "@/components/platform/ShareButton";
 import { submitCandidateAnswer, submitConstituentQuestion } from "@/app/lib/actions/qa";
 import { QUESTION_MAX, type TownHallQuestion } from "@/lib/platform/town-hall";
 
@@ -95,8 +96,17 @@ export function TownHall({
                   <ul className="mt-2 grid gap-2 border-l border-amber-500/30 pl-3">
                     {question.answers.map((answer) => (
                       <li key={answer.id} className="text-sm leading-6 text-stone-600">
-                        <span className="font-medium text-amber-800">{answer.candidateName}. </span>
-                        {answer.content}
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <p>
+                            <span className="font-medium text-amber-800">{answer.candidateName}. </span>
+                            {answer.content}
+                          </p>
+                          <ShareButton
+                            title={`${answer.candidateName} on WHERE 2 RUN`}
+                            text={`${answer.candidateName} answered a voter in the Town Hall: “${answer.content.slice(0, 120)}${answer.content.length > 120 ? "…" : ""}”`}
+                            className="shrink-0"
+                          />
+                        </div>
                       </li>
                     ))}
                   </ul>

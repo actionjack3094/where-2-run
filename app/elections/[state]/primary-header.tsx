@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { IdeologyCompass, compassFromPlane } from "@/components/IdeologyCompass";
-import { IDEOLOGY_COMPASS_TIP, InfoTooltip } from "@/components/InfoTooltip";
+import { GENERAL_OUTLOOK_TIP, IDEOLOGY_COMPASS_TIP, InfoTooltip } from "@/components/InfoTooltip";
+import { formatOutlookBadge } from "@/lib/platform/outlook";
 import { daysUntilPrimary, formatPrimaryDate } from "@/lib/platform/cycle";
 import { formatCoordinate, partyLabel, type PrimaryHub } from "@/lib/platform/types";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,13 @@ export function PrimaryHeader({
         {hub.officeName}
         {hub.district ? ` · ${hub.state}-${hub.district}` : ` · ${hub.state}`}
       </h1>
+      {hub.outlookTier ? (
+        <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full bg-amber-500/15 px-3 py-1 text-sm font-semibold text-amber-900">
+          General Outlook · {formatOutlookBadge(hub.outlookTier, hub.winRange)}
+          {hub.partisanLean ? <span className="font-medium text-amber-800">· {hub.partisanLean}</span> : null}
+          <InfoTooltip label="General Outlook" text={GENERAL_OUTLOOK_TIP} />
+        </p>
+      ) : null}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <h2 className="text-sm text-stone-900">Ideology Compass</h2>
         <InfoTooltip label="Ideology Compass" text={IDEOLOGY_COMPASS_TIP} />

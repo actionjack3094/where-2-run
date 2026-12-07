@@ -127,6 +127,26 @@ export interface Primary {
   term_length_years: number;
   senate_class: number | null;
   status: "active" | "frozen" | string;
+  title?: string | null;
+  filing_fee_cents?: number | null;
+  filing_deadline?: string | null;
+  partisan_lean?: string | null;
+  incumbent_status?: string | null;
+  general_outlook_tier?: "Longshot" | "Competitive" | "Strong Favorite" | string | null;
+  general_win_range?: string | null;
+  pool_total_cents?: number | null;
+  pool_split_json?: { "1st"?: number; "2nd"?: number; "3rd"?: number } | null;
+  created_at: string;
+}
+
+export interface PrimaryPledge {
+  id: string;
+  primary_id: string;
+  candidate_id: string | null;
+  donor_id: string;
+  donor_type: "individual" | "pac" | "civic_sponsor" | string;
+  amount_cents: number;
+  status: "pledged" | "released" | "refunded" | string;
   created_at: string;
 }
 
@@ -1768,6 +1788,21 @@ export interface Database {
           },
           {
             foreignKeyName: "primary_standings_primary_id_fkey";
+            columns: ["primary_id"];
+            isOneToOne: false;
+            referencedRelation: "primaries";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      primary_pledges: {
+        Row: PrimaryPledge;
+        Insert: Partial<PrimaryPledge> &
+          Pick<PrimaryPledge, "primary_id" | "donor_id" | "amount_cents">;
+        Update: Partial<PrimaryPledge>;
+        Relationships: [
+          {
+            foreignKeyName: "primary_pledges_primary_id_fkey";
             columns: ["primary_id"];
             isOneToOne: false;
             referencedRelation: "primaries";

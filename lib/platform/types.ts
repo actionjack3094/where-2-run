@@ -107,6 +107,16 @@ export type PrimaryHub = {
   leaderboard: LeaderRow[];
   unranked: LeaderRow[];
   openSeats: ArenaCard[];
+  partisanLean: string | null;
+  incumbentStatus: string | null;
+  outlookTier: "Longshot" | "Competitive" | "Strong Favorite" | null;
+  winRange: string | null;
+  filingFeeCents: number;
+  filingDeadline: string | null;
+  poolTotalCents: number;
+  poolSplit: { first: number; second: number; third: number };
+  fundingMix: { grassrootsCents: number; pacCents: number };
+  candidatePledges: { candidateId: string; amountCents: number; grassrootsCents: number; pacCents: number }[];
 };
 
 export function formatCoordinate(x: number, y: number) {

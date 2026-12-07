@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { submitCandidateAnswer, submitConstituentQuestion } from "@/app/lib/actions/qa";
+import { ShareButton } from "@/components/platform/ShareButton";
 import { CandidateAvatar } from "@/components/profile/CandidateAvatar";
 import { submitClashRebuttal, toggleQuestionUpvote } from "@/lib/actions/clash-room";
 import { canFileRebuttal, clashClock, REBUTTAL_CHAR_LIMIT, type ClashWindow } from "@/lib/debates/clash-room";
@@ -46,11 +47,17 @@ export function ClashExperience({ view }: { view: ClashRoomView }) {
           </h1>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <StatusBadge stage={stage} clock={clock} />
-            <ResonanceTally
-              sideA={view.sideA}
-              sideB={view.sideB}
-              final={stage === "locked"}
-            />
+            <div className="flex flex-wrap items-center gap-3">
+              <ShareButton
+                title={view.prompt}
+                text={`${view.sideA.name}${view.sideB ? ` vs ${view.sideB.name}` : ""} on WHERE 2 RUN — ${view.prompt}`}
+              />
+              <ResonanceTally
+                sideA={view.sideA}
+                sideB={view.sideB}
+                final={stage === "locked"}
+              />
+            </div>
           </div>
         </header>
 

@@ -8,6 +8,7 @@ import {
   primaryOfficeName,
   type DirectoryPrimary,
 } from "@/lib/elections/state-directory";
+import { outlookFromPrimary } from "@/lib/platform/outlook";
 import { loadPrimaries, loadProfile, platformAdmin } from "@/lib/platform/records";
 import type { Primary } from "@/types/database.types";
 
@@ -88,11 +89,14 @@ export async function loadMatchedFeed(): Promise<MatchedFeed> {
     }));
     const races = rankMatchedRaces(matched, viewer);
     const questions = await loadTopQuestions(races.flatMap((race) => race.lanes.map((lane) => lane.id)));
+    const byId = new Map(primaries.map((primary) => [primary.id, primary]));
     return {
       calibrated: true,
       notice: null,
       races: races.map((race) => {
         const lane = alignedLane(race, viewer);
+        const primary = lane ? byId.get(lane.id) : null;
+        const outlook = outlookFromPrimary(primary ?? {});
         const question = lane ? questions.get(lane.id) : null;
         return {
           id: race.generalSlug,
@@ -103,6 +107,11 @@ export async function loadMatchedFeed(): Promise<MatchedFeed> {
           campaignHref: lane
             ? `/campaign-hub?primary=${encodeURIComponent(lane.slug)}`
             : "/campaign-hub",
+          outlookTier: outlook.tier,
+          winRange: outlook.winRange,
+          winOdds: outlook.winOdds,
+          poolTotalCents: Number(primary?.pool_total_cents ?? 0),
+          primarySlug: lane?.slug ?? null,
         };
       }),
     };

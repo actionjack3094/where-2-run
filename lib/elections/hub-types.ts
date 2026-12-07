@@ -1,5 +1,7 @@
 export type ElectionsTab = "matched" | "ballot" | "directory";
 
+import type { GeneralOutlookTier } from "@/lib/platform/outlook";
+
 export type MatchedPrimaryCard = {
   id: string;
   title: string;
@@ -7,6 +9,11 @@ export type MatchedPrimaryCard = {
   question: string;
   floorHref: string;
   campaignHref: string;
+  outlookTier: GeneralOutlookTier | null;
+  winRange: string | null;
+  winOdds: number;
+  poolTotalCents: number;
+  primarySlug: string | null;
 };
 
 export type VoterBallotCandidate = {

@@ -1,4 +1,4 @@
-import { ImageResponse } from "@vercel/og";
+import { ImageResponse } from "next/og";
 import { OG_SIZE, OgCardImage } from "@/lib/og/card";
 import { loadDebateCard } from "@/lib/og/load";
 

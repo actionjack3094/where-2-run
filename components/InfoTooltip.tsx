@@ -19,6 +19,12 @@ export const PLEDGED_ESCROW_TIP =
 export const IDEOLOGY_VECTOR_TIP =
   "Your position on the economic and social axes. Only your own Townhall answers and your own debate scores move it.";
 
+export const GENERAL_OUTLOOK_TIP =
+  "Historical district baseline using prior precinct returns & incumbency—not a live election forecast.";
+
+export const ARENA_RANK_INSULATED_TIP =
+  "Arena Rank is scored only from debated stances and AI judging. Dollars never move Civic Standing.";
+
 export function InfoTooltip({ label, text }: { label: string; text: string }) {
   return (
     <span className="group relative inline-flex align-middle">

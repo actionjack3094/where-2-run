@@ -5,6 +5,7 @@ import { PrimaryHeader } from "@/app/elections/[state]/primary-header";
 import { PrimaryLeaderboard } from "@/app/elections/[state]/primary-leaderboard";
 import { PrimarySeats } from "@/app/elections/[state]/primary-seats";
 import { Tx10Agenda } from "@/app/elections/[state]/tx10-agenda";
+import { PrimaryPoolModule } from "@/components/platform/PrimaryPoolModule";
 import { getServerUser } from "@/lib/db/supabase-server";
 import { isMissingSchema } from "@/lib/db/schema-errors";
 import { loadCommunityPrompts } from "@/lib/platform/agenda";
@@ -74,7 +75,38 @@ export async function ElectionRaceHub({ slug, tab }: { slug: string; tab?: strin
         ) : (
           <>
             <PrimaryHeader hub={hub} section={section} />
-            {section === "board" ? <PrimaryLeaderboard slug={hub.slug} ranked={ranked} unranked={unranked} /> : null}
+            {section === "board" ? (
+              <>
+                <PrimaryLeaderboard slug={hub.slug} ranked={ranked} unranked={unranked} />
+                <PrimaryPoolModule
+                  primaryId={hub.id}
+                  slug={hub.slug}
+                  districtLabel={
+                    hub.district ? `${hub.state}-${hub.district}` : `${hub.state} ${hub.officeName}`
+                  }
+                  filingFeeCents={hub.filingFeeCents}
+                  poolTotalCents={hub.poolTotalCents}
+                  poolSplit={hub.poolSplit}
+                  contenders={[...ranked, ...unranked].slice(0, 3).map((row) => ({
+                    userId: row.userId,
+                    name: row.displayName,
+                    civicStanding: row.civicStanding,
+                  }))}
+                  fundingMix={hub.fundingMix}
+                  candidatePledges={hub.candidatePledges.map((row) => ({
+                    ...row,
+                    name:
+                      [...ranked, ...unranked].find((leader) => leader.userId === row.candidateId)
+                        ?.displayName ?? "Candidate",
+                  }))}
+                  signedIn={Boolean(user)}
+                  viewerIsCandidate={Boolean(
+                    user &&
+                      [...ranked, ...unranked].some((row) => row.userId === user.id),
+                  )}
+                />
+              </>
+            ) : null}
             {section === "agenda" && !user && hub.slug === "tx-10-dem" && agenda.prompts.length === 0 ? (
               <Tx10Agenda />
             ) : null}
