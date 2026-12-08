@@ -230,6 +230,8 @@ export interface CommunityPromptRow {
   content: string;
   upvote_count: number;
   created_at: string;
+  /** Set by moderation hide actions; Agenda Queue loaders omit hidden prompts. */
+  is_hidden?: boolean;
 }
 
 export interface PromptUpvote {
@@ -410,7 +412,8 @@ export type FlagStatus = "pending" | "dismissed" | "banned";
 export interface FlaggedContent {
   id: string;
   reporter_id: string;
-  debate_id: string;
+  debate_id: string | null;
+  prompt_id?: string | null;
   offender_id: string;
   reason: string;
   status: FlagStatus | string;
@@ -2104,7 +2107,7 @@ export interface Database {
       flagged_content: {
         Row: FlaggedContent;
         Insert: Partial<FlaggedContent> &
-          Pick<FlaggedContent, "reporter_id" | "debate_id" | "offender_id" | "reason">;
+          Pick<FlaggedContent, "reporter_id" | "offender_id" | "reason">;
         Update: Partial<FlaggedContent>;
         Relationships: [
           {
@@ -2112,6 +2115,13 @@ export interface Database {
             columns: ["debate_id"];
             isOneToOne: false;
             referencedRelation: "arena_debates";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flagged_content_prompt_id_fkey";
+            columns: ["prompt_id"];
+            isOneToOne: false;
+            referencedRelation: "community_prompts";
             referencedColumns: ["id"];
           },
           {

@@ -77,7 +77,14 @@ export async function ElectionRaceHub({ slug, tab }: { slug: string; tab?: strin
             <PrimaryHeader hub={hub} section={section} />
             {section === "board" ? (
               <>
-                <PrimaryLeaderboard slug={hub.slug} ranked={ranked} unranked={unranked} />
+                <PrimaryLeaderboard
+                  slug={hub.slug}
+                  ranked={ranked}
+                  unranked={unranked}
+                  signedIn={Boolean(user)}
+                  poolTotalCents={hub.poolTotalCents}
+                  poolSplit={hub.poolSplit}
+                />
                 <PrimaryPoolModule
                   primaryId={hub.id}
                   slug={hub.slug}

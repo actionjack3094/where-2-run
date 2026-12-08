@@ -52,10 +52,21 @@ export async function loadCommunityPrompts(
     .from("community_prompts")
     .select("id, primary_id, voter_id, title, content, upvote_count, created_at")
     .eq("primary_id", primaryId)
+    .eq("is_hidden", false)
     .order("upvote_count", { ascending: false })
     .order("created_at", { ascending: true });
   if (limit != null) query = query.limit(limit);
-  const result = await query;
+  let result = await query;
+  if (result.error && /is_hidden/i.test(result.error.message)) {
+    let fallback = admin
+      .from("community_prompts")
+      .select("id, primary_id, voter_id, title, content, upvote_count, created_at")
+      .eq("primary_id", primaryId)
+      .order("upvote_count", { ascending: false })
+      .order("created_at", { ascending: true });
+    if (limit != null) fallback = fallback.limit(limit);
+    result = await fallback;
+  }
   if (result.error) {
     if (isMissingSchema(result.error)) return { prompts: [], missing: true };
     throw new Error(result.error.message);

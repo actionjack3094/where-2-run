@@ -10,7 +10,9 @@ export type PendingFlag = {
   id: string;
   reason: string;
   createdAt: string;
-  debateId: string;
+  debateId: string | null;
+  promptId: string | null;
+  kind: "debate" | "agenda";
   stance: string;
   offenderId: string;
   offenderName: string;
@@ -29,11 +31,20 @@ export function isPlatformAdmin(
   email: string | null | undefined,
   isAdmin: boolean,
   allowlist: readonly string[] = adminAllowlist(),
+  role?: string | null,
 ) {
   if (isAdmin) return true;
+  if (role === "admin" || role === "moderator") return true;
   const normalized = email?.trim().toLowerCase() ?? "";
   if (!normalized.includes("@")) return false;
   return allowlist.some((entry) => entry.trim().toLowerCase() === normalized);
+}
+
+/** Staging preview unlocks the agenda moderation panel without SQL role edits. */
+export function moderationPreviewEnabled() {
+  if (process.env.NEXT_PUBLIC_ENABLE_MODERATION_PREVIEW === "true") return true;
+  if (process.env.NEXT_PUBLIC_ENABLE_STAGING_VERIFY === "true") return true;
+  return process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "preview";
 }
 
 export function cleanReportReason(reason: string) {

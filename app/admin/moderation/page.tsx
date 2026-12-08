@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Moderation · WHERE 2 RUN",
-  description: "Review pending debate reports.",
+  description: "Review pending debate and agenda reports.",
 };
 
 export default async function ModerationPage() {
@@ -30,14 +30,14 @@ export default async function ModerationPage() {
             Reports
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-stone-600">
-            Pending flags. Dismiss leaves the account on the arena. Ban User removes them and
-            cancels their open seats.
+            Pending debate and Agenda Queue reports. Dismiss Report closes the flag. Hide Prompt removes
+            an agenda issue from the live queue. Ban User is available for debate offenders.
           </p>
         </header>
         {setup ? <p className="mt-8 text-sm leading-6 text-stone-600">{setup}</p> : null}
         {queue && !queue.allowed && queue.signedOut ? (
           <p className="mt-8 text-sm leading-6 text-stone-600">
-            <Link href="/auth/login?next=/admin/moderation" className="text-amber-800">
+            <Link href="/login?next=/admin/moderation" className="text-amber-800">
               Sign in
             </Link>{" "}
             to review reports.
@@ -46,7 +46,7 @@ export default async function ModerationPage() {
         {queue && !queue.allowed && !queue.signedOut ? (
           <p className="mt-8 text-sm leading-6 text-stone-600">{queue.message}</p>
         ) : null}
-        {queue?.allowed ? <ModerationQueue flags={queue.flags} /> : null}
+        {queue?.allowed ? <ModerationQueue flags={queue.flags} preview={queue.preview} /> : null}
       </div>
     </main>
   );

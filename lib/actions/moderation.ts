@@ -8,6 +8,7 @@ import { createServerSupabase, getServerUser } from "@/lib/db/supabase-server";
 import {
   cleanReportReason,
   isPlatformAdmin,
+  moderationPreviewEnabled,
   reportedStance,
   type PendingFlag,
 } from "@/lib/platform/moderation";
@@ -28,44 +29,100 @@ function refreshArena() {
 
 async function requireModerator() {
   const user = await getServerUser();
-  if (!user?.id) return { error: "Sign in to continue.", admin: null };
+  if (!user?.id) return { error: "Sign in to continue.", admin: null as ReturnType<typeof platformAdmin> | null, preview: false };
   const admin = platformAdmin();
   const profile = await loadProfile(admin, user.id);
-  if (!isPlatformAdmin(user.email, profile?.is_admin === true)) {
-    return { error: "This page is limited to platform admins.", admin: null };
+  const role = (profile as { role?: string | null } | null)?.role ?? null;
+  const allowed =
+    isPlatformAdmin(user.email, profile?.is_admin === true, undefined, role) ||
+    moderationPreviewEnabled();
+  if (!allowed) {
+    return {
+      error: "This page is limited to moderators and admins.",
+      admin: null as ReturnType<typeof platformAdmin> | null,
+      preview: false,
+    };
   }
-  return { error: null, admin };
+  return {
+    error: null,
+    admin,
+    preview: moderationPreviewEnabled() && !(profile?.is_admin === true || role === "admin" || role === "moderator"),
+  };
 }
 
 export async function loadModerationQueue(): Promise<
-  | { allowed: false; signedOut: boolean; message: string }
-  | { allowed: true; flags: PendingFlag[] }
+  | { allowed: false; signedOut: boolean; message: string; preview: boolean }
+  | { allowed: true; flags: PendingFlag[]; preview: boolean }
 > {
-  const user = await getServerUser();
-  if (!user?.id) {
-    return { allowed: false, signedOut: true, message: "Sign in to review reports." };
-  }
-  const admin = platformAdmin();
-  const profile = await loadProfile(admin, user.id);
-  if (!isPlatformAdmin(user.email, profile?.is_admin === true)) {
-    return { allowed: false, signedOut: false, message: "This page is limited to platform admins." };
+  const gate = await requireModerator();
+  if (!gate.admin) {
+    const user = await getServerUser();
+    return {
+      allowed: false,
+      signedOut: !user?.id,
+      message: gate.error ?? "This page is limited to moderators and admins.",
+      preview: false,
+    };
   }
 
-  const { data, error } = await admin
+  const { data, error } = await gate.admin
     .from("flagged_content")
-    .select("id, debate_id, offender_id, reason, status, created_at")
+    .select("id, debate_id, prompt_id, offender_id, reason, status, created_at")
     .eq("status", "pending")
     .order("created_at", { ascending: true });
-  if (error) throw new Error(error.message);
+  if (error) {
+    if (/prompt_id/i.test(error.message)) {
+      const legacy = await gate.admin
+        .from("flagged_content")
+        .select("id, debate_id, offender_id, reason, status, created_at")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true });
+      if (legacy.error) throw new Error(legacy.error.message);
+      return {
+        allowed: true,
+        preview: gate.preview,
+        flags: await hydrateFlags(gate.admin, (legacy.data ?? []) as Array<{
+          id: string;
+          debate_id: string | null;
+          offender_id: string;
+          reason: string;
+          created_at: string;
+        }>),
+      };
+    }
+    throw new Error(error.message);
+  }
 
-  const rows = (data ?? []) as {
+  return {
+    allowed: true,
+    preview: gate.preview,
+    flags: await hydrateFlags(
+      gate.admin,
+      (data ?? []) as unknown as Array<{
+        id: string;
+        debate_id: string | null;
+        prompt_id?: string | null;
+        offender_id: string;
+        reason: string;
+        created_at: string;
+      }>,
+    ),
+  };
+}
+
+async function hydrateFlags(
+  admin: ReturnType<typeof platformAdmin>,
+  rows: Array<{
     id: string;
-    debate_id: string;
+    debate_id: string | null;
+    prompt_id?: string | null;
     offender_id: string;
     reason: string;
     created_at: string;
-  }[];
-  const debateIds = [...new Set(rows.map((row) => row.debate_id))];
+  }>,
+): Promise<PendingFlag[]> {
+  const debateIds = [...new Set(rows.map((row) => row.debate_id).filter(Boolean))] as string[];
+  const promptIds = [...new Set(rows.map((row) => row.prompt_id).filter(Boolean))] as string[];
   const offenderIds = [...new Set(rows.map((row) => row.offender_id))];
 
   const debates = new Map<
@@ -82,15 +139,33 @@ export async function loadModerationQueue(): Promise<
       .from("arena_debates")
       .select("id, candidate_a_id, candidate_b_id, stance_a, stance_b")
       .in("id", debateIds);
-    if (debateResult.error) throw new Error(debateResult.error.message);
-    for (const debate of (debateResult.data ?? []) as {
-      id: string;
-      candidate_a_id: string;
-      candidate_b_id: string | null;
-      stance_a: string;
-      stance_b: string | null;
-    }[]) {
-      debates.set(debate.id, debate);
+    if (!debateResult.error) {
+      for (const debate of (debateResult.data ?? []) as {
+        id: string;
+        candidate_a_id: string;
+        candidate_b_id: string | null;
+        stance_a: string;
+        stance_b: string | null;
+      }[]) {
+        debates.set(debate.id, debate);
+      }
+    }
+  }
+
+  const prompts = new Map<string, { title: string; content: string }>();
+  if (promptIds.length > 0) {
+    const promptResult = await admin
+      .from("community_prompts")
+      .select("id, title, content")
+      .in("id", promptIds);
+    if (!promptResult.error) {
+      for (const prompt of (promptResult.data ?? []) as {
+        id: string;
+        title: string;
+        content: string;
+      }[]) {
+        prompts.set(prompt.id, { title: prompt.title, content: prompt.content });
+      }
     }
   }
 
@@ -100,37 +175,44 @@ export async function loadModerationQueue(): Promise<
       .from("profiles")
       .select("id, email, display_name, full_name, legal_name")
       .in("id", offenderIds);
-    if (profileResult.error) throw new Error(profileResult.error.message);
-    for (const row of (profileResult.data ?? []) as {
-      id: string;
-      email: string | null;
-      display_name: string | null;
-      full_name: string | null;
-      legal_name: string | null;
-    }[]) {
-      offenders.set(row.id, {
-        name: row.legal_name?.trim() || displayName(row),
-        email: row.email,
-      });
+    if (!profileResult.error) {
+      for (const row of (profileResult.data ?? []) as {
+        id: string;
+        email: string | null;
+        display_name: string | null;
+        full_name: string | null;
+        legal_name: string | null;
+      }[]) {
+        offenders.set(row.id, {
+          name: row.legal_name?.trim() || displayName(row),
+          email: row.email,
+        });
+      }
     }
   }
 
-  const flags = rows.map((row) => {
-    const debate = debates.get(row.debate_id);
+  return rows.map((row) => {
+    const debate = row.debate_id ? debates.get(row.debate_id) : null;
+    const prompt = row.prompt_id ? prompts.get(row.prompt_id) : null;
     const offender = offenders.get(row.offender_id);
+    const kind: PendingFlag["kind"] = row.prompt_id ? "agenda" : "debate";
     return {
       id: row.id,
       reason: row.reason,
       createdAt: row.created_at,
       debateId: row.debate_id,
-      stance: debate ? (reportedStance(debate, row.offender_id) ?? "Stance unavailable.") : "Debate no longer on the board.",
+      promptId: row.prompt_id ?? null,
+      kind,
+      stance: prompt
+        ? `${prompt.title}\n${prompt.content}`
+        : debate
+          ? (reportedStance(debate, row.offender_id) ?? "Stance unavailable.")
+          : "Content no longer on the board.",
       offenderId: row.offender_id,
       offenderName: offender?.name ?? "Contender",
       offenderEmail: offender?.email ?? null,
     } satisfies PendingFlag;
   });
-
-  return { allowed: true, flags };
 }
 
 export async function reportDebate(
@@ -217,7 +299,7 @@ export async function reportCommunityPrompt(
 export async function dismissFlag(flagId: string): Promise<ModerationResult> {
   if (!isUuid(flagId)) return { error: "That report is already closed." };
   const gate = await requireModerator();
-  if (!gate.admin) return { error: gate.error ?? "This page is limited to platform admins." };
+  if (!gate.admin) return { error: gate.error ?? "This page is limited to moderators and admins." };
 
   const { data, error } = await gate.admin
     .from("flagged_content")
@@ -236,10 +318,44 @@ export async function dismissFlag(flagId: string): Promise<ModerationResult> {
   return { message: "Report dismissed." };
 }
 
+export async function hideReportedPrompt(flagId: string): Promise<ModerationResult> {
+  if (!isUuid(flagId)) return { error: "That report is already closed." };
+  const gate = await requireModerator();
+  if (!gate.admin) return { error: gate.error ?? "This page is limited to moderators and admins." };
+
+  const flag = await gate.admin
+    .from("flagged_content")
+    .select("id, prompt_id, status")
+    .eq("id", flagId)
+    .maybeSingle();
+  if (flag.error) {
+    if (isMissingSchema(flag.error)) return { error: "Apply the civic moderation migration, then reload." };
+    return { error: flag.error.message };
+  }
+  const row = flag.data as { id: string; prompt_id: string | null; status: string } | null;
+  if (!row || row.status !== "pending") return { error: "That report is already closed." };
+  if (!row.prompt_id) return { error: "This report is not tied to an agenda prompt." };
+
+  const hidden = await gate.admin
+    .from("community_prompts")
+    .update({ is_hidden: true } as never)
+    .eq("id", row.prompt_id);
+  if (hidden.error) {
+    if (isMissingSchema(hidden.error) || /is_hidden/i.test(hidden.error.message)) {
+      return { error: "Apply the agenda moderation migration, then hide again." };
+    }
+    return { error: hidden.error.message };
+  }
+
+  await gate.admin.from("flagged_content").update({ status: "dismissed" }).eq("id", flagId);
+  refreshArena();
+  return { message: "Prompt hidden from the Agenda Queue." };
+}
+
 export async function banUser(flagId: string, offenderId: string): Promise<ModerationResult> {
   if (!isUuid(flagId) || !isUuid(offenderId)) return { error: "That report is already closed." };
   const gate = await requireModerator();
-  if (!gate.admin) return { error: gate.error ?? "This page is limited to platform admins." };
+  if (!gate.admin) return { error: gate.error ?? "This page is limited to moderators and admins." };
 
   const flag = await gate.admin
     .from("flagged_content")

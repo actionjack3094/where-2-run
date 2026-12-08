@@ -63,11 +63,17 @@ export async function SignedInHq({
             .
           </p>
           <p className="mt-3 flex flex-wrap gap-4 text-[11px] uppercase tracking-widest">
+            <Link href="/candidate/soapbox" className="text-stone-600 hover:text-amber-800">
+              Soapbox Builder
+            </Link>
             <Link href="/dashboard?tab=identity" className="text-stone-600 hover:text-amber-800">
               Identity
             </Link>
             <Link href="/dashboard?tab=platform" className="text-stone-600 hover:text-amber-800">
               Platform
+            </Link>
+            <Link href="/admin/moderation" className="text-stone-600 hover:text-amber-800">
+              Moderation
             </Link>
           </p>
         </header>
