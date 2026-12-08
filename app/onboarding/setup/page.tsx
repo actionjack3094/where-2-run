@@ -18,7 +18,7 @@ export default async function OnboardingSetupPage() {
   if (!user) redirect("/login?mode=create&next=%2Fonboarding%2Fsetup");
 
   let displayName = "";
-  let zipHint = "78701 Austin, TX";
+  let zipHint = "78731 Austin, TX";
   let verified = false;
   try {
     const profile = await loadProfile(platformAdmin(), user.id);

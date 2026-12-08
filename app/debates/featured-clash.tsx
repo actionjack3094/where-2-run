@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { calculateArenaRatingChange } from "@/lib/arena-rank";
 import { useTx10Clash, writeClashScored } from "@/lib/tx10-clash";
+import { useToast } from "@/components/ui/toast-host";
 import { LENA_CANDIDATE_HREF, TX10_ISSUES } from "@/lib/tx10-spine";
 
 const OPENING =
@@ -17,7 +19,7 @@ const CALEB_AR = 1410;
 const LENA_DELTA = calculateArenaRatingChange(LENA_AR, CALEB_AR, 1, 1.35);
 
 const CTA =
-  "inline-flex rounded-md bg-amber-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex min-h-11 items-center justify-center rounded-md bg-amber-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-40";
 
 function ar(value: number) {
   return value.toLocaleString("en-US");
@@ -25,18 +27,43 @@ function ar(value: number) {
 
 export function FeaturedClash() {
   const clash = useTx10Clash();
-  const [composing, setComposing] = useState(false);
-  const [draft, setDraft] = useState("");
+  const searchParams = useSearchParams();
+  const { toast } = useToast();
+  const demoClash = searchParams.get("demo") === "clash";
+  const [composing, setComposing] = useState(demoClash);
+  const [draft, setDraft] = useState(demoClash ? SAMPLE : "");
   const [posted, setPosted] = useState<string | null>(null);
+  const [evaluating, setEvaluating] = useState(false);
   const filed = posted ?? (clash.scored ? SAMPLE : null);
   const lenaNext = LENA_AR + LENA_DELTA;
 
+  useEffect(() => {
+    if (!demoClash || clash.scored) return;
+    setComposing(true);
+    setDraft(SAMPLE);
+  }, [demoClash, clash.scored]);
+
+  function scoreClash(text: string) {
+    if (evaluating) return;
+    setEvaluating(true);
+    window.setTimeout(() => {
+      writeClashScored();
+      setPosted(text.trim());
+      setEvaluating(false);
+      toast(`Clash scored · Lena Ortiz +${LENA_DELTA} AR`);
+    }, 700);
+  }
+
   return (
-    <article className="mb-4 rounded-2xl border border-amber-200/70 bg-white p-6 shadow-sm">
+    <article className="civic-card mb-4 shadow-sm">
       <p className="text-sm font-semibold leading-6 text-amber-900">
-        TX-10 Agenda #1 (142 Upvotes): Federal Zoning & Housing Density Mandates
+        Live TX-10 Debate Clash · Federal Zoning & Housing Density
       </p>
-      <h2 className="mt-3 text-sm font-semibold text-stone-900">
+      <p className="mt-1 text-sm leading-6 text-stone-600">
+        Opening stance, one rebuttal, then a black-box civic score. You see the outcome and Arena Rank
+        change — not the internal rubric.
+      </p>
+      <h2 className="mt-4 text-sm font-semibold text-stone-900">
         #1 Contender · Caleb Nguyen ({ar(clash.calebAr)} AR)
       </h2>
       <p className="mt-3 text-sm leading-6 text-stone-800">{OPENING}</p>
@@ -44,22 +71,21 @@ export function FeaturedClash() {
         #2 Contender · Lena Ortiz ({ar(clash.lenaAr)} AR)
       </h3>
       {filed ? (
-        <p className="mt-2 inline-flex rounded-full border border-emerald-500/50 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
-          Rebuttal Posted · 48h Clock Cleared
+        <p className="civic-badge mt-2 border-emerald-500/50 bg-emerald-50 text-emerald-800">
+          Rebuttal filed · clock cleared
         </p>
       ) : (
-        <p className="mt-2 inline-flex rounded-full border border-amber-500/50 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
-          46h 12m remaining on 48-hour rebuttal clock
-        </p>
+        <p className="civic-badge mt-2 bg-amber-50 text-amber-900">46h 12m left on the rebuttal clock</p>
       )}
       {filed ? (
         <p className="mt-3 text-sm leading-6 text-stone-800">{filed}</p>
       ) : (
         <div>
-          <button type="button" className={`${CTA} mt-4 w-full justify-center sm:w-auto`} onClick={() => setComposing(true)}>
-            Post Rebuttal (+54 AR at stake)
-          </button>
-          {composing ? (
+          {!composing ? (
+            <button type="button" className={`${CTA} mt-4 w-full sm:w-auto`} onClick={() => setComposing(true)}>
+              Post Rebuttal (+{LENA_DELTA} AR at stake)
+            </button>
+          ) : (
             <div className="mt-4 grid gap-2">
               <label className="grid gap-2 text-sm text-stone-600">
                 Rebuttal
@@ -72,48 +98,43 @@ export function FeaturedClash() {
                   className="w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
                 />
               </label>
-              <span className="text-xs text-stone-500">{draft.length.toLocaleString("en-US")} / 1,000 character limit</span>
-              <div className="flex flex-wrap gap-2">
+              <span className="text-xs text-stone-500">{draft.length.toLocaleString("en-US")} / 1,000</span>
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                 <button
                   type="button"
                   onClick={() => setDraft(SAMPLE)}
-                  className="w-full rounded-md border border-amber-600 px-3 py-2 text-xs font-bold uppercase tracking-wider text-amber-800 sm:w-auto"
+                  className="min-h-11 w-full rounded-md border border-amber-600 px-3 py-2 text-xs font-bold uppercase tracking-wider text-amber-800 sm:w-auto"
                 >
-                  Load Sample TX-10 Zoning Rebuttal
+                  Load sample rebuttal
                 </button>
                 <button
                   type="button"
-                  className={`${CTA} w-full justify-center sm:w-auto`}
-                  disabled={!draft.trim()}
-                  onClick={() => {
-                    writeClashScored();
-                    setPosted(draft.trim());
-                  }}
+                  className={`${CTA} w-full sm:w-auto`}
+                  disabled={!draft.trim() || evaluating}
+                  onClick={() => scoreClash(draft)}
                 >
-                  Submit Rebuttal & Score Clash
+                  {evaluating ? "Scoring…" : "Evaluate Clash"}
                 </button>
               </div>
             </div>
-          ) : null}
+          )}
         </div>
       )}
       {filed ? (
         <section className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
-          <h3 className="text-sm font-bold text-emerald-950">AI Judge & Elo Clash Scorecard</h3>
+          <h3 className="text-sm font-bold text-emerald-950">Clash result</h3>
           <ul className="mt-3 grid gap-1.5 text-sm leading-6 text-emerald-950">
-            <li>Substance & Policy Trade-off Score: 94/100</li>
-            <li>TX-10 Ideological Adherence Multiplier: 1.35x (92% -&gt; 94% Match)</li>
+            <li>Outcome: Lena Ortiz wins the exchange</li>
             <li>
-              Arena Rating Update: Lena Ortiz {ar(LENA_AR)} AR -&gt; {ar(lenaNext)} AR (+{LENA_DELTA} AR vs. #1
-              Contender)
+              Arena Rank: Lena {ar(LENA_AR)} → {ar(lenaNext)} (+{LENA_DELTA} AR)
             </li>
-            <li>Opponent Update: Caleb Nguyen {ar(CALEB_AR)} AR -&gt; 1,380 AR (-30 AR)</li>
+            <li>Arena Rank: Caleb {ar(CALEB_AR)} → 1,380 (−30 AR)</li>
           </ul>
           <Link
             href={LENA_CANDIDATE_HREF}
-            className="mt-4 inline-flex w-full justify-center rounded-md bg-emerald-700 px-4 py-2 text-center text-xs font-bold uppercase tracking-wider text-white hover:bg-emerald-800 sm:w-auto"
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-emerald-700 px-4 text-center text-xs font-bold uppercase tracking-wider text-white hover:bg-emerald-800 sm:w-auto"
           >
-            View Updated Contender Dossier -&gt;
+            View contender profile
           </Link>
         </section>
       ) : null}
@@ -125,12 +146,10 @@ export function AgendaQueue() {
   return (
     <ul className="mb-4 grid gap-3">
       {TX10_ISSUES.map((issue) => (
-        <li key={issue.id} className="rounded-2xl border border-amber-200/70 bg-white p-5 shadow-sm">
+        <li key={issue.id} className="civic-card shadow-sm">
           <p className="text-sm font-semibold text-stone-900">{issue.title}</p>
           <p className="mt-2 text-sm leading-6 text-stone-600">{issue.content}</p>
-          <p className="mt-3 inline-flex rounded-full border border-amber-500/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-amber-800">
-            {issue.upvotes} upvotes
-          </p>
+          <p className="civic-badge mt-3">{issue.upvotes} upvotes</p>
         </li>
       ))}
     </ul>

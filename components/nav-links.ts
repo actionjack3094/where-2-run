@@ -1,11 +1,15 @@
 export const NAV_LINKS = [
   {
-    href: "/",
-    label: "Elections",
+    href: "/ballot",
+    label: "My Ballot",
+    match: (path: string) => path.startsWith("/ballot"),
+  },
+  {
+    href: "/elections/tx-10-dem?tab=board",
+    label: "Primary Hub",
     match: (path: string) =>
       path === "/" ||
       path.startsWith("/elections") ||
-      path.startsWith("/ballot") ||
       path.startsWith("/primaries"),
   },
   {
@@ -14,14 +18,9 @@ export const NAV_LINKS = [
     match: (path: string) => path.startsWith("/debates") || path.startsWith("/discover"),
   },
   {
-    href: "/soapbox",
-    label: "Soapbox",
-    match: (path: string) => path.startsWith("/soapbox"),
-  },
-  {
-    href: "/townhall",
-    label: "Townhall",
-    match: (path: string) => path.startsWith("/townhall"),
+    href: "/candidate/soapbox",
+    label: "My Soapbox",
+    match: (path: string) => path.startsWith("/candidate/soapbox") || path.startsWith("/soapbox"),
   },
 ] as const;
 

@@ -87,7 +87,7 @@ export function Navbar({ identity }: { identity: NavIdentity | null }) {
         </div>
         <button
           type="button"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-stone-900 transition-colors duration-200 hover:bg-white md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-stone-900 transition-colors duration-200 hover:bg-white md:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((current) => !current)}
@@ -103,7 +103,7 @@ export function Navbar({ identity }: { identity: NavIdentity | null }) {
               key={link.href}
               href={link.href}
               className={cn(
-                "px-2 py-2 text-[11px] font-medium uppercase tracking-widest transition-colors duration-200 hover:bg-white",
+                "min-h-11 px-2 py-3 text-[11px] font-medium uppercase tracking-widest transition-colors duration-200 hover:bg-white",
                 NAV_FOCUS,
                 link.match(pathname) ? "text-amber-800" : "text-stone-600",
               )}

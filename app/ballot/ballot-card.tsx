@@ -55,7 +55,7 @@ function DebateCard({
         {card.question}
       </h2>
       <p className="mt-1 text-xs font-medium uppercase tracking-widest text-stone-500">{card.officeTag}</p>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <PersonColumn person={card.sideA} signedIn={signedIn} />
         <PersonColumn person={card.sideB} signedIn={signedIn} />
       </div>

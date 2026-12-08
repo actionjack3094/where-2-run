@@ -92,7 +92,7 @@ export function PrimaryHeader({
             role="tab"
             aria-selected={section === item.id}
             className={cn(
-              "inline-flex h-10 items-center justify-center rounded-full px-4 text-[11px] font-medium uppercase tracking-widest",
+              "civic-touch inline-flex items-center justify-center rounded-full px-4 text-[11px] font-medium uppercase tracking-widest",
               section === item.id
                 ? "bg-gold-strong text-stone-900"
                 : "border border-gold/40 text-stone-600 hover:border-gold hover:text-stone-900",

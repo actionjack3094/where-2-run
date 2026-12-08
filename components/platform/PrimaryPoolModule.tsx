@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ARENA_RANK_INSULATED_TIP, InfoTooltip } from "@/components/InfoTooltip";
 import { RequestFundingModal } from "@/components/platform/RequestFundingModal";
 import { ShareButton } from "@/components/platform/ShareButton";
+import { useToast } from "@/components/ui/toast-host";
 import { createPrimaryPledge } from "@/lib/actions/primary-pledges";
 import {
   formatCents,
@@ -48,12 +50,21 @@ export function PrimaryPoolModule({
   signedIn: boolean;
   viewerIsCandidate: boolean;
 }) {
+  const searchParams = useSearchParams();
+  const { toast } = useToast();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [target, setTarget] = useState<"pool" | string>("pool");
   const [amount, setAmount] = useState<number>(DEMO_AMOUNTS[1]);
   const [requestOpen, setRequestOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("fund") !== "pool" && searchParams.get("demo") !== "pool") return;
+    const node = document.getElementById("primary-pool");
+    node?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (searchParams.get("demo") === "pool") setRequestOpen(true);
+  }, [searchParams]);
 
   const progress = poolProgress(poolTotalCents, filingFeeCents);
   const payouts = useMemo(
@@ -66,13 +77,13 @@ export function PrimaryPoolModule({
   const poolUrl = `${hubUrl}?tab=board&fund=pool`;
 
   return (
-    <section className="mt-10 rounded-2xl border border-amber-500/30 bg-white px-5 py-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section id="primary-pool" className="civic-card mt-10 scroll-mt-24">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
         <div>
           <h2 className="font-display text-xl text-stone-900">Filing Escrow & Primary Pool</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600">{PRIMARY_POOL_UNLOCK_NOTE}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
           <ShareButton
             title={`${districtLabel} Primary Pool`}
             text={`Help fund the ${districtLabel} progressive primary pool (60/25/15).`}
@@ -81,7 +92,7 @@ export function PrimaryPoolModule({
           <button
             type="button"
             onClick={() => setRequestOpen(true)}
-            className="inline-flex h-9 items-center justify-center rounded-md bg-gold-strong px-3 text-[11px] font-semibold uppercase tracking-widest text-stone-900"
+            className="civic-touch inline-flex items-center justify-center rounded-md bg-gold-strong px-3 text-[11px] font-semibold uppercase tracking-widest text-stone-900"
           >
             Request Funding
           </button>
@@ -108,7 +119,7 @@ export function PrimaryPoolModule({
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-stone-200" role="progressbar" aria-valuenow={Math.round(progress.percent)} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full bg-gold-strong" style={{ width: `${progress.percent}%` }} />
         </div>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+        <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {payouts.map((row) => (
             <li key={row.place} className="rounded-xl border border-amber-500/20 px-3 py-3">
               <p className="text-[11px] uppercase tracking-widest text-stone-600">{row.label}</p>
@@ -122,9 +133,10 @@ export function PrimaryPoolModule({
       </div>
 
       <div className="mt-8">
-        <h3 className="text-sm font-semibold text-stone-900">Direct Candidate Pledges</h3>
+        <h3 className="text-sm font-semibold text-stone-900">Direct candidate pledges</h3>
         <p className="mt-1 text-sm text-stone-600">
-          Conditional escrow preview — labeled demo mode until Stripe capture is wired for this lane.
+          Preview holds only. Money stays escrowed until ballot filing clears — donors stay protected if a
+          campaign never files.
         </p>
         <ul className="mt-4 grid gap-3">
           {candidatePledges.length === 0 ? (
@@ -165,11 +177,13 @@ export function PrimaryPoolModule({
               setError(result.error);
               return;
             }
-            setMessage(result.message ?? "Pledge recorded.");
+            const note = result.message ?? "Conditional pledge preview filed.";
+            setMessage(note);
+            toast(note);
           });
         }}
       >
-        <p className="text-[11px] uppercase tracking-widest text-amber-900">Conditional pledge (demo escrow preview)</p>
+        <p className="text-[11px] uppercase tracking-widest text-amber-900">Conditional pledge preview</p>
         <label className="grid gap-2 text-sm text-stone-700">
           Destination
           <select
@@ -192,7 +206,7 @@ export function PrimaryPoolModule({
               key={cents}
               type="button"
               onClick={() => setAmount(cents)}
-              className={`rounded-full border px-3 py-1.5 text-[11px] uppercase tracking-widest ${
+              className={`civic-touch rounded-full border px-3 text-[11px] uppercase tracking-widest ${
                 amount === cents
                   ? "border-amber-600 bg-amber-100 text-amber-950"
                   : "border-amber-500/40 text-stone-700"
@@ -205,7 +219,7 @@ export function PrimaryPoolModule({
         <button
           type="submit"
           disabled={pending || !signedIn || (viewerIsCandidate && target !== "pool" && target === "")}
-          className="justify-self-start rounded-md bg-stone-900 px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-stone-50 disabled:opacity-50"
+          className="civic-touch justify-self-start rounded-md bg-stone-900 px-4 text-[11px] font-semibold uppercase tracking-widest text-stone-50 disabled:opacity-50"
         >
           {pending ? "Filing…" : signedIn ? "Pledge conditionally" : "Sign in to pledge"}
         </button>

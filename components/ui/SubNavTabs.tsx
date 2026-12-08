@@ -19,7 +19,7 @@ export function SubNavTabs({ items, activeTab, onChange, label = "Sections" }: S
     <div
       role="tablist"
       aria-label={label}
-      className="inline-flex h-10 items-center justify-center rounded-xl bg-stone-100 p-1 text-stone-500"
+      className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-stone-100 p-1 text-stone-500 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {items.map((tab) => {
         const isActive = activeTab === tab.id;
@@ -31,7 +31,7 @@ export function SubNavTabs({ items, activeTab, onChange, label = "Sections" }: S
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-1.5 text-xs font-semibold tracking-wider uppercase transition-all",
+              "inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-3 text-xs font-semibold uppercase tracking-wider transition-all sm:px-4",
               isActive ? "bg-stone-900 text-white shadow-sm" : "text-stone-600 hover:text-stone-900",
             )}
           >

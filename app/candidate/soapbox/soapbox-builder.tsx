@@ -8,10 +8,12 @@ import {
   saveSoapboxPlatform,
   type SoapboxBuilderState,
 } from "@/lib/actions/soapbox-builder";
+import { useToast } from "@/components/ui/toast-host";
 import { formatCents } from "@/lib/platform/primary-pool";
 
 export function SoapboxBuilder({ initial }: { initial: SoapboxBuilderState }) {
   const router = useRouter();
+  const { toast } = useToast();
   const [primaryId, setPrimaryId] = useState(initial.selectedPrimaryId ?? "");
   const [manifesto, setManifesto] = useState(initial.manifesto);
   const [policies, setPolicies] = useState<[string, string, string]>([
@@ -103,11 +105,13 @@ export function SoapboxBuilder({ initial }: { initial: SoapboxBuilderState }) {
                 setError(result.error);
                 return;
               }
-              setMessage(result.message ?? "Candidacy filed.");
+              const note = result.message ?? "Exploratory candidacy filed.";
+              setMessage(note);
+              toast(note);
               router.refresh();
             });
           }}
-          className="mt-4 inline-flex h-10 items-center justify-center rounded-md bg-stone-900 px-4 text-[11px] font-semibold uppercase tracking-widest text-stone-50 disabled:opacity-50"
+          className="civic-touch mt-4 inline-flex items-center justify-center rounded-md bg-stone-900 px-4 text-[11px] font-semibold uppercase tracking-widest text-stone-50 disabled:opacity-50"
         >
           {pending ? "Filing…" : "Declare exploratory candidacy"}
         </button>
@@ -144,7 +148,9 @@ export function SoapboxBuilder({ initial }: { initial: SoapboxBuilderState }) {
                 setError(result.error);
                 return;
               }
-              setMessage(result.message ?? "Soapbox saved.");
+              const note = result.message ?? "Soapbox planks published.";
+              setMessage(note);
+              toast(note);
               router.refresh();
             });
           }}
@@ -182,19 +188,19 @@ export function SoapboxBuilder({ initial }: { initial: SoapboxBuilderState }) {
           <button
             type="submit"
             disabled={pending || locked}
-            className="inline-flex h-10 w-fit items-center justify-center rounded-md bg-gold-strong px-4 text-[11px] font-semibold uppercase tracking-widest text-stone-900 disabled:opacity-50"
+            className="civic-touch inline-flex w-full items-center justify-center rounded-md bg-gold-strong px-4 text-[11px] font-semibold uppercase tracking-widest text-stone-900 disabled:opacity-50 sm:w-fit"
           >
             {pending ? "Saving…" : "Publish soapbox"}
           </button>
         </form>
       </section>
 
-      <section className="rounded-2xl border border-amber-500/30 bg-white px-5 py-5">
+      <section className="civic-card">
         <h2 className="font-display text-xl text-stone-900">Share My Campaign Pledge Link</h2>
         <p className="mt-2 text-sm leading-6 text-stone-600">
-          One-click copy for donors. Arena Rank stays insulated from dollars.
+          One-click copy for donors. Arena Rank only moves from debated outcomes — never from dollars.
         </p>
-        <dl className="mt-4 grid gap-2 text-sm text-stone-800 sm:grid-cols-3">
+        <dl className="mt-4 grid grid-cols-1 gap-3 text-sm text-stone-800 sm:grid-cols-3">
           <div>
             <dt className="text-[11px] uppercase tracking-widest text-stone-500">Arena Rank</dt>
             <dd className="mt-1 font-semibold tabular-nums">{initial.arenaRank.toLocaleString("en-US")} AR</dd>
@@ -214,10 +220,11 @@ export function SoapboxBuilder({ initial }: { initial: SoapboxBuilderState }) {
           onClick={() => {
             void navigator.clipboard.writeText(`Donate to my campaign: ${donateUrl}`).then(() => {
               setCopied(true);
+              toast("Campaign pledge link copied.");
               window.setTimeout(() => setCopied(false), 1600);
             });
           }}
-          className="mt-3 inline-flex h-10 items-center justify-center rounded-md border border-amber-500/40 px-4 text-[11px] font-semibold uppercase tracking-widest text-stone-700"
+          className="civic-touch mt-3 inline-flex w-full items-center justify-center rounded-md border border-amber-500/40 px-4 text-[11px] font-semibold uppercase tracking-widest text-stone-700 sm:w-fit"
         >
           {copied ? "Copied" : "Copy “Donate to my campaign”"}
         </button>

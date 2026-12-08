@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { banUser, dismissFlag, hideReportedPrompt } from "@/lib/actions/moderation";
+import { useToast } from "@/components/ui/toast-host";
 import type { PendingFlag } from "@/lib/platform/moderation";
 
 export function ModerationQueue({
@@ -11,6 +12,7 @@ export function ModerationQueue({
   flags: PendingFlag[];
   preview?: boolean;
 }) {
+  const { toast } = useToast();
   const [rows, setRows] = useState(flags);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +33,13 @@ export function ModerationQueue({
       setError(result.error);
       return;
     }
+    toast(
+      action === "dismiss"
+        ? "Report dismissed."
+        : action === "hide"
+          ? "Prompt hidden from the Agenda Queue."
+          : "Account banned from the arena.",
+    );
     setRows((current) =>
       current.filter((row) =>
         action === "ban" ? row.offenderId !== flag.offenderId : row.id !== flag.id,
@@ -73,7 +82,7 @@ export function ModerationQueue({
               type="button"
               disabled={pendingId === flag.id}
               onClick={() => void run(flag, "dismiss")}
-              className="rounded-md border border-amber-500/40 px-4 py-2 text-xs uppercase tracking-widest text-stone-700 hover:border-amber-600 disabled:opacity-50"
+              className="civic-touch rounded-md border border-amber-500/40 px-4 text-xs uppercase tracking-widest text-stone-700 hover:border-amber-600 disabled:opacity-50"
             >
               Dismiss Report
             </button>
@@ -82,7 +91,7 @@ export function ModerationQueue({
                 type="button"
                 disabled={pendingId === flag.id}
                 onClick={() => void run(flag, "hide")}
-                className="rounded-md border border-stone-400 px-4 py-2 text-xs uppercase tracking-widest text-stone-800 disabled:opacity-50"
+                className="civic-touch rounded-md border border-stone-400 px-4 text-xs uppercase tracking-widest text-stone-800 disabled:opacity-50"
               >
                 Hide Prompt
               </button>
@@ -91,7 +100,7 @@ export function ModerationQueue({
                 type="button"
                 disabled={pendingId === flag.id}
                 onClick={() => void run(flag, "ban")}
-                className="rounded-md bg-gold-strong px-4 py-2 text-xs font-semibold uppercase tracking-widest text-stone-900 disabled:opacity-50"
+                className="civic-touch rounded-md bg-gold-strong px-4 text-xs font-semibold uppercase tracking-widest text-stone-900 disabled:opacity-50"
               >
                 Ban User
               </button>

@@ -1,5 +1,5 @@
 export const CIVIC_STANDING_TIP =
-  "An objective rating calculated by AI judges measuring how clearly a candidate defends policy trade-offs and adheres to their stated platform.";
+  "Arena Rank (AR) rises or falls from judged debate outcomes in that primary. Likes, pledges, and opponent text never move your score.";
 
 export const IDEOLOGY_COMPASS_TIP =
   "Maps your exact fiscal and social philosophy based on AI-judged debate stances—not party labels.";
@@ -11,10 +11,10 @@ export const STATEWIDE_ISSUES_TIP =
   "Issues for Governor and U.S. Senate only. House, legislative, and local seats keep their own agendas.";
 
 export const TOWN_HALL_TIP =
-  "Vertical Q&A: Only verified district voters can ask questions, and only the candidates can answer. No peer-to-peer arguing.";
+  "Voters ask once; only candidates answer. There are no reply threads between voters — that keeps the floor on the race, not the chat.";
 
 export const PLEDGED_ESCROW_TIP =
-  "Dollars supporters have pledged into escrow. The funds stay vaulted until the campaign files and the release conditions are met.";
+  "Conditional escrow: your pledge is held until the campaign files for ballot access before the statutory deadline. If they miss it, the hold releases — donors are protected.";
 
 export const IDEOLOGY_VECTOR_TIP =
   "Your position on the economic and social axes. Only your own Townhall answers and your own debate scores move it.";

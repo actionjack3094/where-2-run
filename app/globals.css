@@ -327,3 +327,37 @@ h3,
   );
   opacity: 0.7;
 }
+
+/* Civic-tech shared surfaces — keep new features native to the stone/amber system. */
+.civic-card {
+  border-radius: 1rem;
+  border: 1px solid rgb(245 158 11 / 0.3);
+  background: #ffffff;
+  padding: 1.25rem;
+}
+
+.civic-badge {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid rgb(245 158 11 / 0.4);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #78350f;
+}
+
+.civic-touch {
+  min-height: 2.75rem;
+}
+
+.civic-empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: #57534e;
+}

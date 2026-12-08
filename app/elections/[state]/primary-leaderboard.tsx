@@ -50,8 +50,8 @@ export function PrimaryLeaderboard({
     <section className="mt-10">
       <h2 className="font-display text-xl text-stone-900">Arena Leaderboard</h2>
       <p className="mt-2 text-sm leading-6 text-stone-600">
-        Live exploratory candidates sorted by Arena Rank. Progressive pool payouts preview 60% / 25% /
-        15% for the top three seats.
+        Live exploratory candidates sorted by Arena Rank — the public score from judged debates in
+        this primary. Top three seats preview the progressive pool split (60% / 25% / 15%).
       </p>
       <ul className="mt-2 grid gap-1 text-sm text-stone-600">
         {ARENA_TIER_LADDER.map((line) => (

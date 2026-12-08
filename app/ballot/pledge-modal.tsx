@@ -94,13 +94,13 @@ export function PledgeModal({
           <div className="h-full bg-gold" style={{ width: `${pool > 0 ? Math.max(progress, 2) : 0}%` }} />
         </div>
         <p className="mt-3 text-xs leading-5 text-stone-600">{ESCROW_DISCLOSURE}</p>
-        <div className="mt-4 grid grid-cols-4 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {BALLOT_PLEDGE_TIERS.map((value) => (
-            <button key={value} type="button" aria-pressed={preset === value} onClick={() => setPreset(value)} className={cn("rounded-md border px-2 py-2 text-sm tabular-nums", preset === value ? "border-gold bg-gold text-stone-900" : "border-stone-200 bg-stone-50 text-stone-900")}>
+            <button key={value} type="button" aria-pressed={preset === value} onClick={() => setPreset(value)} className={cn("min-h-11 rounded-md border px-2 py-2 text-sm tabular-nums", preset === value ? "border-gold bg-gold text-stone-900" : "border-stone-200 bg-stone-50 text-stone-900")}>
               {formatUsd(value)}
             </button>
           ))}
-          <button type="button" aria-pressed={preset === "custom"} onClick={() => setPreset("custom")} className={cn("rounded-md border px-2 py-2 text-sm", preset === "custom" ? "border-gold bg-gold text-stone-900" : "border-stone-200 bg-stone-50 text-stone-900")}>
+          <button type="button" aria-pressed={preset === "custom"} onClick={() => setPreset("custom")} className={cn("min-h-11 rounded-md border px-2 py-2 text-sm", preset === "custom" ? "border-gold bg-gold text-stone-900" : "border-stone-200 bg-stone-50 text-stone-900")}>
             Custom
           </button>
         </div>

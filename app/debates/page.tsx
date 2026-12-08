@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AgendaQueue, FeaturedClash } from "@/app/debates/featured-clash";
 import { DistrictGauntletForm } from "@/components/debates/DistrictGauntletForm";
 import { OpenChallengeItem } from "@/components/debates/OpenChallengeItem";
@@ -39,7 +40,8 @@ export default async function DebatesPage(props: { searchParams: Promise<{ tab?:
         <header className="mt-6">
           <h1 className="font-display text-3xl font-semibold tracking-tight text-stone-900">Debates</h1>
           <p className="mt-2 text-sm leading-6 text-stone-600">
-            A 1,000-character opening, then a 48-hour rebuttal and Q&A window.
+            One opening stance, one rebuttal, then a civic score. Arena Rank moves from the outcome —
+            not from likes or dollars.
           </p>
         </header>
 
@@ -47,7 +49,9 @@ export default async function DebatesPage(props: { searchParams: Promise<{ tab?:
 
         {tab === "open" ? (
           <div className="mt-6">
-            <FeaturedClash />
+            <Suspense fallback={<p className="civic-empty">Loading clash…</p>}>
+              <FeaturedClash />
+            </Suspense>
             {challenges.map((challenge) => (
               <OpenChallengeItem key={challenge.id} challenge={challenge} />
             ))}

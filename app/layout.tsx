@@ -35,10 +35,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${cinzel.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-stone-50 text-stone-900">
-        <PledgeHost>
-          <SiteChrome identity={identity}>{children}</SiteChrome>
-        </PledgeHost>
+      <body className="flex min-h-full flex-col overflow-x-hidden bg-stone-50 text-stone-900">
+        <SiteChrome identity={identity}>
+          <PledgeHost>{children}</PledgeHost>
+        </SiteChrome>
       </body>
     </html>
   );

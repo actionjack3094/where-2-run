@@ -18,7 +18,7 @@ export type PoolProjection = {
 };
 
 export const PRIMARY_POOL_UNLOCK_NOTE =
-  "Funds unlock only upon verified ballot filing before the statutory deadline. Until then this is conditional escrow.";
+  "Conditional escrow protects donors: dollars unlock only after verified ballot filing before the deadline. Until then the pool is a progress bar, not a spendable war chest. Arena Rank stays insulated from every pledge.";
 
 export function defaultPoolSplit(): PoolSplit {
   return { first: 60, second: 25, third: 15 };

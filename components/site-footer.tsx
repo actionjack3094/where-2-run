@@ -1,12 +1,12 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ResetDemoButton } from "@/components/demo/ResetDemoButton";
 
 const links = [
-  { href: "/", label: "Elections" },
+  { href: "/ballot", label: "My Ballot" },
+  { href: "/elections/tx-10-dem?tab=board", label: "Primary Hub" },
   { href: "/debates", label: "Debates" },
-  { href: "/soapbox", label: "Soapbox" },
-  { href: "/townhall", label: "Townhall" },
-  { href: "/ballot", label: "My Voter Ballot" },
+  { href: "/candidate/soapbox", label: "My Soapbox" },
   { href: "/dashboard", label: "Candidate HQ" },
   { href: "/campaign-hub", label: "Campaign Hub" },
   { href: "/verify", label: "Verification" },
@@ -25,20 +25,22 @@ export function SiteFooter() {
             Where 2 Run
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-6 text-stone-600">
-            Match a district, take the floor, and let the room decide.
+            Match a district, take the floor, and let Arena Rank — not ragebait — decide the room.
           </p>
         </div>
-        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <nav className="flex flex-wrap items-center gap-x-5 gap-y-3">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-[11px] font-medium uppercase tracking-widest text-stone-600 transition-colors hover:text-stone-900"
+              className="min-h-11 inline-flex items-center text-[11px] font-medium uppercase tracking-widest text-stone-600 transition-colors hover:text-stone-900"
             >
               {link.label}
             </Link>
           ))}
-          <ResetDemoButton />
+          <Suspense fallback={null}>
+            <ResetDemoButton className="min-h-11" />
+          </Suspense>
         </nav>
       </div>
     </footer>

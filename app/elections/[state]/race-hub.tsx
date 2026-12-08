@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { DistrictAgenda } from "@/app/elections/[state]/district-agenda";
 import { PrimaryHeader } from "@/app/elections/[state]/primary-header";
 import { PrimaryLeaderboard } from "@/app/elections/[state]/primary-leaderboard";
@@ -85,33 +86,35 @@ export async function ElectionRaceHub({ slug, tab }: { slug: string; tab?: strin
                   poolTotalCents={hub.poolTotalCents}
                   poolSplit={hub.poolSplit}
                 />
-                <PrimaryPoolModule
-                  primaryId={hub.id}
-                  slug={hub.slug}
-                  districtLabel={
-                    hub.district ? `${hub.state}-${hub.district}` : `${hub.state} ${hub.officeName}`
-                  }
-                  filingFeeCents={hub.filingFeeCents}
-                  poolTotalCents={hub.poolTotalCents}
-                  poolSplit={hub.poolSplit}
-                  contenders={[...ranked, ...unranked].slice(0, 3).map((row) => ({
-                    userId: row.userId,
-                    name: row.displayName,
-                    civicStanding: row.civicStanding,
-                  }))}
-                  fundingMix={hub.fundingMix}
-                  candidatePledges={hub.candidatePledges.map((row) => ({
-                    ...row,
-                    name:
-                      [...ranked, ...unranked].find((leader) => leader.userId === row.candidateId)
-                        ?.displayName ?? "Candidate",
-                  }))}
-                  signedIn={Boolean(user)}
-                  viewerIsCandidate={Boolean(
-                    user &&
-                      [...ranked, ...unranked].some((row) => row.userId === user.id),
-                  )}
-                />
+                <Suspense fallback={<p className="civic-empty mt-10">Loading primary pool…</p>}>
+                  <PrimaryPoolModule
+                    primaryId={hub.id}
+                    slug={hub.slug}
+                    districtLabel={
+                      hub.district ? `${hub.state}-${hub.district}` : `${hub.state} ${hub.officeName}`
+                    }
+                    filingFeeCents={hub.filingFeeCents}
+                    poolTotalCents={hub.poolTotalCents}
+                    poolSplit={hub.poolSplit}
+                    contenders={[...ranked, ...unranked].slice(0, 3).map((row) => ({
+                      userId: row.userId,
+                      name: row.displayName,
+                      civicStanding: row.civicStanding,
+                    }))}
+                    fundingMix={hub.fundingMix}
+                    candidatePledges={hub.candidatePledges.map((row) => ({
+                      ...row,
+                      name:
+                        [...ranked, ...unranked].find((leader) => leader.userId === row.candidateId)
+                          ?.displayName ?? "Candidate",
+                    }))}
+                    signedIn={Boolean(user)}
+                    viewerIsCandidate={Boolean(
+                      user &&
+                        [...ranked, ...unranked].some((row) => row.userId === user.id),
+                    )}
+                  />
+                </Suspense>
               </>
             ) : null}
             {section === "agenda" && !user && hub.slug === "tx-10-dem" && agenda.prompts.length === 0 ? (

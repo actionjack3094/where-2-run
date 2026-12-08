@@ -25,8 +25,9 @@ export default async function CandidateSoapboxPage(props: {
             Soapbox Builder
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-stone-600">
-            Declare an exploratory run in a matched primary, publish your three planks, and share a
-            campaign pledge link. Core planks lock once you enter an active debate.
+            Declare an exploratory run, publish three clear policy planks, and share a pledge link.
+            Arena Rank starts at 1,200 and only moves from judged debates — core planks lock once you
+            hold an open seat.
           </p>
           <div className="mt-4 flex flex-wrap gap-3 text-[11px] uppercase tracking-widest">
             <Link href="/dashboard" className="text-amber-800 hover:text-stone-900">

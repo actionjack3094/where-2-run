@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { BallotCard } from "@/app/ballot/ballot-card";
 import { FindExactBallotBar } from "@/components/ballot/FindExactBallotBar";
 import { LocalBallot } from "@/components/ballot/local-ballot";
 import { StagingVerifyButton } from "@/components/platform/StagingVerifyButton";
 import { electionsTabs } from "@/components/elections-tabs";
 import { LaneTabs } from "@/components/lane-tabs";
+import { DEMO_AUSTIN_ADDRESS } from "@/lib/demo-tour";
 import { stagingVerifyEnabled } from "@/lib/staging";
 import { loadMyBallotFeed } from "@/lib/ballot/load-district-feed";
 import { getServerUser } from "@/lib/db/supabase-server";
@@ -56,7 +58,9 @@ export default async function BallotPage() {
         <LaneTabs label="Elections" tabs={electionsTabs("ballot")} />
       </div>
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
-        <FindExactBallotBar signedIn={Boolean(user)} />
+        <Suspense fallback={<p className="civic-empty">Loading ballot map…</p>}>
+          <FindExactBallotBar signedIn={Boolean(user)} initialAddress={DEMO_AUSTIN_ADDRESS} />
+        </Suspense>
         {user && !verified ? (
           <div className="border-b border-stone-200 px-4 py-4">
             <StagingVerifyButton enabled={stagingVerifyEnabled()} />
@@ -67,8 +71,9 @@ export default async function BallotPage() {
         ) : null}
         {locked ? <LocalBallot /> : null}
         {!locked && feed.cards.length === 0 ? (
-          <p className="px-4 py-16 text-sm leading-6 text-stone-600">
+          <p className="civic-empty">
             No active debates or policy statements in {feed.districtLabel ?? "your district"} yet.
+            Open a Primary Hub to watch the Arena ladder, or jump to Debates for the live clash.
           </p>
         ) : null}
         {feed.cards.map((card) => (

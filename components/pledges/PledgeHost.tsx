@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { PledgeModal, type PledgeTarget } from "@/components/pledges/PledgeModal";
+import { useToast } from "@/components/ui/toast-host";
 
 type PledgeContextValue = {
   openPledge: (target: PledgeTarget) => void;
@@ -19,19 +20,13 @@ export function usePledge() {
 
 export function PledgeHost({ children }: { children: React.ReactNode }) {
   const [target, setTarget] = useState<PledgeTarget | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const openPledge = useCallback((next: PledgeTarget) => {
     setTarget(next);
   }, []);
 
   const value = useMemo(() => ({ openPledge }), [openPledge]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timeout = window.setTimeout(() => setToast(null), 3400);
-    return () => window.clearTimeout(timeout);
-  }, [toast]);
 
   return (
     <PledgeContext.Provider value={value}>
@@ -40,18 +35,8 @@ export function PledgeHost({ children }: { children: React.ReactNode }) {
         <PledgeModal
           target={target}
           onClose={() => setTarget(null)}
-          onConfirmed={setToast}
+          onConfirmed={(message) => toast(message)}
         />
-      )}
-      {toast && (
-        <div
-          role="status"
-          className="fixed inset-x-0 bottom-6 z-50 flex justify-center px-6"
-        >
-          <p className="rounded-full border border-stone-200 bg-white px-4 py-2 text-sm shadow-lg  ">
-            {toast}
-          </p>
-        </div>
       )}
     </PledgeContext.Provider>
   );

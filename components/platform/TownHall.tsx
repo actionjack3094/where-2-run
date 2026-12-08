@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { InfoTooltip, TOWN_HALL_TIP } from "@/components/InfoTooltip";
 import { ShareButton } from "@/components/platform/ShareButton";
+import { useToast } from "@/components/ui/toast-host";
 import { submitCandidateAnswer, submitConstituentQuestion } from "@/app/lib/actions/qa";
 import { QUESTION_MAX, type TownHallQuestion } from "@/lib/platform/town-hall";
 
@@ -24,6 +25,7 @@ export function TownHall({
   candidateBId: string | null;
 }) {
   const router = useRouter();
+  const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState("");
@@ -32,7 +34,7 @@ export function TownHall({
   const canAsk = verified && viewerId != null && !seated && !alreadyAsked;
   const canReply = seated;
 
-  function file(task: Promise<{ error?: string }>, onDone?: () => void) {
+  function file(task: Promise<{ error?: string }>, onDone?: () => void, success = "Saved.") {
     if (pending) return;
     setPending(true);
     setError(null);
@@ -43,6 +45,7 @@ export function TownHall({
           setError(result.error);
           return;
         }
+        toast(success);
         onDone?.();
         router.refresh();
       })
@@ -151,14 +154,18 @@ export function TownHall({
           onSubmit={(event) => {
             event.preventDefault();
             const form = event.currentTarget;
-            file(submitConstituentQuestion(debateId, draft), () => {
-              form.reset();
-              setDraft("");
-            });
+            file(
+              submitConstituentQuestion(debateId, draft),
+              () => {
+                form.reset();
+                setDraft("");
+              },
+              "Question filed. Candidates can answer — voters don’t reply to each other.",
+            );
           }}
         >
           <label className="grid gap-2 text-sm text-stone-600">
-            Ask a question
+            Ask the candidates (no voter reply threads)
             <textarea
               name="question"
               required
@@ -173,7 +180,7 @@ export function TownHall({
             <button
               type="submit"
               disabled={pending || draft.trim().length === 0}
-              className="rounded-md border border-amber-500/40 px-3 py-1.5 text-[11px] uppercase tracking-widest text-stone-700 disabled:opacity-50"
+              className="civic-touch rounded-md border border-amber-500/40 px-3 text-[11px] uppercase tracking-widest text-stone-700 disabled:opacity-50"
             >
               {pending ? "Sending…" : "Ask a question"}
             </button>

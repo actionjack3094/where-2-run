@@ -138,15 +138,15 @@ export function LoginForm() {
     <main className="flex min-h-full w-full flex-1 flex-col items-center justify-center bg-stone-50 px-6 py-16 text-stone-900">
       <section className="w-full max-w-md rounded-xl border border-gold/40 bg-white p-6 shadow-[inset_3px_0_0_0_var(--gold-strong)] sm:p-8">
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-800">
-          Debates access
+          WHERE 2 RUN
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-stone-900">
           {signingIn ? "Sign in" : "Create account"}
         </h1>
         <p className="mt-2 text-sm leading-6 text-stone-600">
           {signingIn
-            ? "Return to the floor with the email on your candidate ticket."
-            : "Map your ZIP, file a baseline stance, then see who you match."}
+            ? "Pick up your ballot, debates, and soapbox with the same email."
+            : "Map your ZIP, calibrate your stance, then see which primaries match."}
         </p>
 
         <div
@@ -160,7 +160,7 @@ export function LoginForm() {
             aria-selected={signingIn}
             onClick={() => switchMode("sign-in")}
             className={cn(
-              "h-10 rounded-md text-[11px] font-medium uppercase tracking-widest transition-colors",
+              "civic-touch rounded-md text-[11px] font-medium uppercase tracking-widest transition-colors",
               signingIn ? "bg-gold/15 text-amber-800" : "text-stone-600 hover:text-stone-700",
             )}
           >
@@ -172,7 +172,7 @@ export function LoginForm() {
             aria-selected={!signingIn}
             onClick={() => switchMode("create-account")}
             className={cn(
-              "h-10 rounded-md text-[11px] font-medium uppercase tracking-widest transition-colors",
+              "civic-touch rounded-md text-[11px] font-medium uppercase tracking-widest transition-colors",
               !signingIn ? "bg-gold/15 text-amber-800" : "text-stone-600 hover:text-stone-700",
             )}
           >

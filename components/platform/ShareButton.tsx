@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useToast } from "@/components/ui/toast-host";
 import { cn } from "@/lib/utils";
 
 export function ShareButton({
@@ -14,6 +15,7 @@ export function ShareButton({
   url?: string;
   className?: string;
 }) {
+  const { toast } = useToast();
   const [copied, setCopied] = useState(false);
 
   async function share() {
@@ -22,11 +24,13 @@ export function ShareButton({
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
         await navigator.share(payload);
+        toast("Shared.");
         return;
       }
       if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(`${text}\n${href}`.trim());
         setCopied(true);
+        toast("Link copied.");
         window.setTimeout(() => setCopied(false), 1800);
       }
     } catch {
@@ -39,7 +43,7 @@ export function ShareButton({
       type="button"
       onClick={() => void share()}
       className={cn(
-        "inline-flex h-9 items-center justify-center rounded-md border border-amber-500/40 px-3 text-[11px] font-semibold uppercase tracking-widest text-stone-700 hover:border-amber-600 hover:text-amber-900",
+        "civic-touch inline-flex items-center justify-center rounded-md border border-amber-500/40 px-3 text-[11px] font-semibold uppercase tracking-widest text-stone-700 hover:border-amber-600 hover:text-amber-900",
         className,
       )}
     >

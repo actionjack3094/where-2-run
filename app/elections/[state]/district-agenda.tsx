@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { submitCommunityPrompt, togglePromptUpvote } from "@/app/lib/actions/agenda";
 import { ReportPromptButton } from "@/components/platform/ReportPromptButton";
+import { useToast } from "@/components/ui/toast-host";
 import type { AgendaPrompt } from "@/lib/platform/agenda";
 import { AGENDA_CONTENT_MAX, AGENDA_TITLE_MAX } from "@/lib/platform/agenda";
 
@@ -24,6 +25,7 @@ export function DistrictAgenda({
   viewerId: string | null;
 }) {
   const router = useRouter();
+  const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -77,10 +79,11 @@ export function DistrictAgenda({
                       setError(result.error);
                       return;
                     }
+                    toast(prompt.viewerUpvoted ? "Upvote removed." : "Issue upvoted.");
                     router.refresh();
                   });
                 }}
-                className="w-full shrink-0 rounded-full border border-amber-500/40 px-3 py-1 text-[11px] uppercase tracking-widest text-stone-700 hover:border-gold hover:text-amber-800 disabled:opacity-50 sm:w-auto"
+                className="civic-touch w-full shrink-0 rounded-full border border-amber-500/40 px-3 text-[11px] uppercase tracking-widest text-stone-700 hover:border-gold hover:text-amber-800 disabled:opacity-50 sm:w-auto"
               >
                 {prompt.viewerUpvoted ? "Upvoted" : "Upvote"} {prompt.upvoteCount}
               </button>
@@ -120,7 +123,9 @@ export function DistrictAgenda({
                 return;
               }
               form.reset();
-              setMessage(result.message ?? "Issue filed.");
+              const note = result.message ?? "Issue filed on the Agenda Queue.";
+              setMessage(note);
+              toast(note);
               router.refresh();
             });
           }}

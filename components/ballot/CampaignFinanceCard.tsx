@@ -207,7 +207,7 @@ function EscrowPledgeModal({
           Pledge to {candidateName}
         </h3>
         <p className="mt-2 text-sm leading-6 text-stone-600">{ESCROW_DISCLOSURE}</p>
-        <div className="mt-4 grid grid-cols-4 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {BALLOT_PLEDGE_TIERS.map((value) => (
             <button
               key={value}

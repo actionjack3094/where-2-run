@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { ArenaCard } from "@/lib/platform/types";
+import { useToast } from "@/components/ui/toast-host";
 import { readLocalJson, TX10_QA_KEY } from "@/lib/demo-state";
 import { useTx10Clash } from "@/lib/tx10-clash";
 
@@ -13,6 +14,7 @@ type Question = { id: string; prompt: string; stance: string; name: string; href
 
 export function Tx10Qa({ seats }: { seats: ArenaCard[] }) {
   const clash = useTx10Clash();
+  const { toast } = useToast();
   const [extra, setExtra] = useState<Question[]>(() => readLocalJson<Question[]>(TX10_QA_KEY, []));
   const [draft, setDraft] = useState("");
   const filed: Question[] = seats.map((seat) => ({
@@ -34,13 +36,15 @@ export function Tx10Qa({ seats }: { seats: ArenaCard[] }) {
     if (!prompt) return;
     setExtra((current) => [...current, { id: `voter-${current.length + 1}`, prompt, stance: "", name: "You", href: null }]);
     setDraft("");
+    toast("Question filed. Only candidates answer — no voter reply threads.");
   }
 
   return (
     <section className="mt-10">
       <h2 className="font-display text-xl text-stone-900">Voter Q&A</h2>
       <p className="mt-2 text-sm leading-6 text-stone-600">
-        Voters file one question. Candidates reply underneath. Voters do not reply to each other.
+        Ask the field one question. Candidates answer underneath. There are no voter-to-voter reply
+        threads, so the exchange stays on the race.
       </p>
       <div className="mt-4 grid gap-4">
         {questions.map((question) => (
@@ -81,7 +85,7 @@ export function Tx10Qa({ seats }: { seats: ArenaCard[] }) {
         </label>
         <button
           type="submit"
-          className="inline-flex w-full justify-center rounded-md bg-amber-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-amber-700 sm:w-fit"
+          className="civic-touch inline-flex w-full items-center justify-center rounded-md bg-amber-600 px-4 text-xs font-semibold uppercase tracking-widest text-white hover:bg-amber-700 sm:w-fit"
         >
           File question
         </button>
