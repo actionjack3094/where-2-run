@@ -8,6 +8,14 @@ import { rankScoutMatches, type ScoutPrimaryInput } from "@/lib/platform/candida
 import { partyLabel } from "@/lib/platform/types";
 import { cn } from "@/lib/utils";
 
+function shortSource(source: string | null) {
+  if (!source) return null;
+  if (source.startsWith("dime")) return "DIME CFscore";
+  if (source.startsWith("research_seed")) return "Research seed";
+  if (source.startsWith("legacy")) return "Legacy baseline";
+  return source.length > 28 ? `${source.slice(0, 26)}…` : source;
+}
+
 function inEligible(
   row: ScoutPrimaryInput,
   home: { ocdIds: string[]; state: string | null },
@@ -44,6 +52,8 @@ export function ScoutMatchBoard({
     return rankScoutMatches(pool, candidate, 20);
   }, [candidate, homeOcdIds, homeState, national, primaries]);
 
+  const liveCount = primaries.length;
+  const researched = primaries.filter((row) => Boolean(row.ideologySource)).length;
   const focus = ranked[0];
   const mapDots = [
     { id: "you", x: candidate.x, y: candidate.y, label: "You", tone: "you" as const },
@@ -61,7 +71,7 @@ export function ScoutMatchBoard({
 
   return (
     <section className="mt-8 grid gap-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-800">
             Step B · Ranked primary matches
@@ -71,13 +81,17 @@ export function ScoutMatchBoard({
             Ranked ~60% ideological fit (distance to party centroid) + ~40% electoral viability.
             Incumbency is a badge only — never a ranking penalty.
           </p>
+          <p className="mt-2 text-[11px] uppercase tracking-widest text-stone-500">
+            Live Supabase · {liveCount} primaries
+            {researched > 0 ? ` · ${researched} researched centroids` : ""}
+          </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap">
           <button
             type="button"
             onClick={() => setNational(false)}
             className={cn(
-              "civic-touch rounded-full px-4 text-[11px] font-semibold uppercase tracking-widest",
+              "civic-touch w-full rounded-full px-4 text-[11px] font-semibold uppercase tracking-widest sm:w-auto",
               !national ? "bg-gold-strong text-stone-900" : "border border-stone-300 text-stone-700",
             )}
           >
@@ -87,7 +101,7 @@ export function ScoutMatchBoard({
             type="button"
             onClick={() => setNational(true)}
             className={cn(
-              "civic-touch rounded-full px-4 text-[11px] font-semibold uppercase tracking-widest",
+              "civic-touch w-full rounded-full px-4 text-[11px] font-semibold uppercase tracking-widest sm:w-auto",
               national ? "bg-gold-strong text-stone-900" : "border border-stone-300 text-stone-700",
             )}
           >
@@ -96,12 +110,17 @@ export function ScoutMatchBoard({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_1fr]">
-        <FourQuadrantMap dots={mapDots} />
-        <p className="text-sm leading-6 text-stone-600 lg:pt-8">
-          Your dot vs. both major-party centroids
-          {focus ? ` for ${matchedOfficeLabel(focus)}` : ""}. Switch races below to inspect other
-          districts — party is inferred from fit, never asked upfront.
+      <div className="grid gap-4">
+        <FourQuadrantMap
+          dots={mapDots}
+          caption={
+            focus
+              ? `Top match · ${matchedOfficeLabel(focus)} (both party centroids)`
+              : "Calibrate to plot your dot against live primary centroids."
+          }
+        />
+        <p className="text-sm leading-6 text-stone-600">
+          Party is inferred from fit, never asked upfront. Open a race below to inspect the hub.
         </p>
       </div>
 
@@ -125,12 +144,12 @@ export function ScoutMatchBoard({
                   href={`/elections/${race.bestLane.slug}`}
                   className="civic-touch inline-flex items-center justify-center rounded-md bg-stone-900 px-4 text-[11px] font-semibold uppercase tracking-widest text-stone-50"
                 >
-                  Scout primary
+                  Open primary
                 </Link>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 flex max-w-full flex-wrap gap-2">
                 {race.lanes.map((lane) => (
-                  <span key={lane.slug} className="civic-badge">
+                  <span key={lane.slug} className="civic-badge max-w-full break-words">
                     {partyLabel(lane.party)} ({lane.x.toFixed(2)}, {lane.y.toFixed(2)})
                   </span>
                 ))}
@@ -139,6 +158,9 @@ export function ScoutMatchBoard({
                   <span className="civic-badge">Uncontested Last Cycle</span>
                 ) : null}
                 {race.incumbentDrift ? <span className="civic-badge">Incumbent Drift</span> : null}
+                {shortSource(race.bestLane.ideologySource) ? (
+                  <span className="civic-badge">{shortSource(race.bestLane.ideologySource)}</span>
+                ) : null}
               </div>
             </li>
           ))}

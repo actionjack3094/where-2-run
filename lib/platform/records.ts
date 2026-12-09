@@ -131,7 +131,7 @@ export function ocdMatches(homeOcdIds: string[], ocdId: string) {
 const PRIMARY_BASE =
   "id, party, office_name, state, district, ocd_id, baseline_x, baseline_y, slug, general_slug, created_at";
 const PRIMARY_COLUMNS =
-  `${PRIMARY_BASE}, cycle_year, primary_date, general_election_date, term_length_years, senate_class, status, level, title, filing_fee_cents, filing_deadline, partisan_lean, incumbent_status, general_outlook_tier, general_win_range, pool_total_cents, pool_split_json`;
+  `${PRIMARY_BASE}, cycle_year, primary_date, general_election_date, term_length_years, senate_class, status, level, title, filing_fee_cents, filing_deadline, partisan_lean, incumbent_status, general_outlook_tier, general_win_range, pool_total_cents, pool_split_json, ideology_x, ideology_y, ideology_source, electoral_viability_score, incumbent_cfscore, is_open_seat, uncontested_last_cycle, incumbent_drift`;
 
 function normalizePrimary(row: Primary): Primary {
   return {

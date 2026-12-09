@@ -39,17 +39,15 @@ export function demoTourEnabled() {
   return stagingVerifyEnabled();
 }
 
+/** @deprecated Prefer NAV_LINKS / MobilePrimaryNav — demo chrome no longer mounts. */
 export const DEMO_MOBILE_NAV = [
-  { href: "/scout", label: "Scout", match: (path: string) => path.startsWith("/scout") },
-  { href: "/ballot", label: "Ballot", match: (path: string) => path.startsWith("/ballot") },
+  { href: "/primaries", label: "Primaries", match: (path: string) => path.startsWith("/primaries") || path.startsWith("/scout") },
+  { href: "/townhall", label: "Town Hall", match: (path: string) => path.startsWith("/townhall") },
+  { href: "/soapbox", label: "Soapbox", match: (path: string) => path.startsWith("/soapbox") },
+  { href: "/debates", label: "Debates", match: (path: string) => path.startsWith("/debates") },
   {
-    href: "/elections/tx-10-dem?tab=board",
-    label: "Hub",
-    match: (path: string) => path.startsWith("/elections/tx-10") || path.includes("tx-10-dem"),
-  },
-  {
-    href: "/debates",
-    label: "Debates",
-    match: (path: string) => path.startsWith("/debates"),
+    href: "/war-chest",
+    label: "War Chest",
+    match: (path: string) => path.startsWith("/war-chest") || path.startsWith("/campaign"),
   },
 ] as const;

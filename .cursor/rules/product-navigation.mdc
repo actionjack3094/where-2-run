@@ -1,0 +1,16 @@
+---
+description: Core product architecture, candidate-first positioning, and 5-tab navigation for Where 2 Run.
+alwaysApply: true
+---
+
+# Where 2 Run — Product & Navigation Rules
+
+- **Primary User:** Prospective candidates scouting viable primaries, building an ideological record, debating, and raising funds. Never frame the app as a generic voter guide.
+- **Top Navigation (strict left-to-right order):**
+  1. `PRIMARIES` — Initial 4-way ideological test, 4-quadrant map, and viable district/primary matching (replaces `/scout`).
+  2. `TOWN HALL` — Ongoing multiple-choice stance questions that update the user's ideological record, plus constituent agenda prompts and hub-and-spoke Q&A.
+  3. `SOAPBOX` — Publishing positions and scrolling the feed, with a top toggle between **My Matched Races** (candidate view) and **My Ballot** (voter view).
+  4. `DEBATES` — Anti-ragebait debate clashes, Arena Rank scoring, and debate payouts.
+  5. `WAR CHEST` — Donating to or receiving money from 60/25/15 primary pools and escrow tracking.
+  - **Far Right:** Public Profile icon (ideological map, Town Hall record, debate history, and district verification).
+- **Deprecated UI:** Do NOT use the labels `SCOUT`, `MY BALLOT`, `PRIMARY HUB`, or `MY SOAPBOX` in the top nav. Do NOT render the `DEMO WALKTHROUGH (3 STEPS)` banner.

@@ -28,7 +28,8 @@ const nextConfig: NextConfig = {
       { source: "/feed", destination: "/ballot", permanent: false },
       { source: "/my-ballot", destination: "/ballot", permanent: false },
       { source: "/discover", destination: "/debates", permanent: false },
-      { source: "/primaries", destination: "/elections", permanent: false },
+      // Exact /primaries is the Primaries tab (calibration + matching). Slug hubs stay on elections.
+      { source: "/scout", destination: "/primaries", permanent: false },
       { source: "/primaries/:slug", destination: "/elections/:slug", permanent: false },
       { source: "/profile/settings", destination: "/dashboard?tab=identity", permanent: false },
       {

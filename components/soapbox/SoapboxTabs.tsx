@@ -4,8 +4,8 @@ import { SubNavTabs } from "@/components/ui/SubNavTabs";
 import type { SoapboxLens } from "@/components/soapbox/types";
 
 const TABS = [
-  { id: "candidate", label: "Candidate" },
-  { id: "voter", label: "Voter" },
+  { id: "candidate", label: "My Matched Races" },
+  { id: "voter", label: "My Ballot" },
 ];
 
 export function SoapboxTabs({

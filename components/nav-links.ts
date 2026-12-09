@@ -1,21 +1,23 @@
 export const NAV_LINKS = [
   {
-    href: "/scout",
-    label: "Scout",
-    match: (path: string) => path.startsWith("/scout") || path.startsWith("/onboarding"),
-  },
-  {
-    href: "/ballot",
-    label: "My Ballot",
-    match: (path: string) => path.startsWith("/ballot"),
-  },
-  {
-    href: "/elections/tx-10-dem?tab=board",
-    label: "Primary Hub",
+    href: "/primaries",
+    label: "Primaries",
     match: (path: string) =>
-      path === "/" ||
-      path.startsWith("/elections") ||
-      path.startsWith("/primaries"),
+      path.startsWith("/primaries") ||
+      path.startsWith("/scout") ||
+      path.startsWith("/onboarding") ||
+      path.startsWith("/elections/matched"),
+  },
+  {
+    href: "/townhall",
+    label: "Town Hall",
+    match: (path: string) => path.startsWith("/townhall") || path.startsWith("/feed"),
+  },
+  {
+    href: "/soapbox",
+    label: "Soapbox",
+    match: (path: string) =>
+      path.startsWith("/soapbox") || path.startsWith("/candidate/soapbox") || path.startsWith("/ballot"),
   },
   {
     href: "/debates",
@@ -23,9 +25,13 @@ export const NAV_LINKS = [
     match: (path: string) => path.startsWith("/debates") || path.startsWith("/discover"),
   },
   {
-    href: "/candidate/soapbox",
-    label: "My Soapbox",
-    match: (path: string) => path.startsWith("/candidate/soapbox") || path.startsWith("/soapbox"),
+    href: "/war-chest",
+    label: "War Chest",
+    match: (path: string) =>
+      path.startsWith("/war-chest") ||
+      path.startsWith("/campaign") ||
+      path.startsWith("/campaign-hub") ||
+      path.startsWith("/claim"),
   },
 ] as const;
 
