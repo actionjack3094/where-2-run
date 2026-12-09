@@ -28,7 +28,22 @@ export function Navbar({ identity }: { identity: NavIdentity | null }) {
   }
 
   useEffect(() => {
-    setLive(identity);
+    setLive((prev) => {
+      if (prev === identity) return prev;
+      if (!prev && !identity) return prev;
+      if (
+        prev &&
+        identity &&
+        prev.id === identity.id &&
+        prev.name === identity.name &&
+        prev.avatarUrl === identity.avatarUrl &&
+        prev.tier === identity.tier &&
+        prev.verified === identity.verified
+      ) {
+        return prev;
+      }
+      return identity;
+    });
   }, [identity]);
 
   useEffect(() => {
