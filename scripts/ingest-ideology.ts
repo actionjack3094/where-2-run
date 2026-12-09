@@ -382,14 +382,30 @@ async function main() {
   const admin = adminClient();
   const now = new Date().toISOString();
   for (const row of payloads) {
-    const existing = await admin.from("primaries").select("id").eq("slug", row.seed.slug).maybeSingle();
+    const existing = await admin
+      .from("primaries")
+      .select("id")
+      .eq("slug", row.seed.slug)
+      .eq("cycle_year", 2026)
+      .maybeSingle();
     if (existing.error) throw new Error(existing.error.message);
 
     if (existing.data?.id) {
       const updated = await admin
         .from("primaries")
-        .update({ ...row.patch, updated_at: now } as never)
+        .update({ ...row.patch } as never)
         .eq("id", existing.data.id);
+      if (updated.error) throw new Error(updated.error.message);
+      continue;
+    }
+
+    const bySlug = await admin.from("primaries").select("id").eq("slug", row.seed.slug).limit(1).maybeSingle();
+    if (bySlug.error) throw new Error(bySlug.error.message);
+    if (bySlug.data?.id) {
+      const updated = await admin
+        .from("primaries")
+        .update({ ...row.patch } as never)
+        .eq("id", bySlug.data.id);
       if (updated.error) throw new Error(updated.error.message);
       continue;
     }
