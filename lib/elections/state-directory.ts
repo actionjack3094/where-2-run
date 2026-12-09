@@ -20,6 +20,10 @@ export type DirectoryPrimary = {
   level: string | null;
   cycleYear: number;
   ocdId?: string;
+  viabilityScore?: number | null;
+  isOpenSeat?: boolean;
+  uncontestedLastCycle?: boolean;
+  incumbentDrift?: boolean;
 };
 
 export type DirectoryLane = {
@@ -39,6 +43,10 @@ export type DirectoryRace = {
   active: boolean;
   lanes: DirectoryLane[];
   ocdId: string;
+  viabilityScore?: number | null;
+  isOpenSeat?: boolean;
+  uncontestedLastCycle?: boolean;
+  incumbentDrift?: boolean;
 };
 
 export type RankedRace = DirectoryRace & { distance: number };
@@ -109,6 +117,11 @@ export function groupGeneralRaces(primaries: DirectoryPrimary[]): DirectoryRace[
       active: rows.some((row) => isActivePrimary(row.status)),
       lanes,
       ocdId: anchor.ocdId?.trim() || "",
+      viabilityScore:
+        rows.reduce((sum, row) => sum + (row.viabilityScore ?? 50), 0) / Math.max(1, rows.length),
+      isOpenSeat: rows.some((row) => row.isOpenSeat),
+      uncontestedLastCycle: rows.some((row) => row.uncontestedLastCycle),
+      incumbentDrift: rows.some((row) => row.incumbentDrift),
     });
   }
 

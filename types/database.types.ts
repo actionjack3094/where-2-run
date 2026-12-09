@@ -138,6 +138,16 @@ export interface Primary {
   general_win_range?: string | null;
   pool_total_cents?: number | null;
   pool_split_json?: { "1st"?: number; "2nd"?: number; "3rd"?: number } | null;
+  /** Economic [-1,1]: -1 Redistribution → +1 Free-Market. External research only. */
+  ideology_x?: number | null;
+  /** Social & Governance [-1,1]: -1 Progressive → +1 Traditional. External research only. */
+  ideology_y?: number | null;
+  ideology_source?: string | null;
+  electoral_viability_score?: number | null;
+  incumbent_cfscore?: number | null;
+  is_open_seat?: boolean;
+  uncontested_last_cycle?: boolean;
+  incumbent_drift?: boolean;
   created_at: string;
 }
 

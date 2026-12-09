@@ -1,5 +1,10 @@
 export const NAV_LINKS = [
   {
+    href: "/scout",
+    label: "Scout",
+    match: (path: string) => path.startsWith("/scout") || path.startsWith("/onboarding"),
+  },
+  {
     href: "/ballot",
     label: "My Ballot",
     match: (path: string) => path.startsWith("/ballot"),

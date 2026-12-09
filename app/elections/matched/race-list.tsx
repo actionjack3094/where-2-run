@@ -30,12 +30,23 @@ export function MatchedRaceList({
               >
                 {matchedOfficeLabel(race)}
               </h2>
-              <p className="text-sm font-medium tabular-nums text-amber-800">{race.alignment}% Alignment</p>
+              <p className="text-sm font-medium tabular-nums text-amber-800">
+                {race.compositeScore} score · {race.alignment}% fit
+              </p>
             </div>
             <p className="mt-2 text-sm text-stone-600">
-              {race.incumbentName ? `Challenger vs. ${race.incumbentName}` : "Open Seat"}
-              {lane ? ` · ${partyLabel(lane.party)} primary` : ""}
+              {lane ? `${partyLabel(lane.party)} primary` : "Primary"}
+              {race.incumbentName ? ` · Challenger vs. ${race.incumbentName}` : ""}
             </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {race.isOpenSeat || !race.incumbentName ? (
+                <span className="civic-badge">Open Seat</span>
+              ) : null}
+              {race.uncontestedLastCycle ? (
+                <span className="civic-badge">Uncontested Last Cycle</span>
+              ) : null}
+              {race.incumbentDrift ? <span className="civic-badge">Incumbent Drift</span> : null}
+            </div>
             <p className="mt-4 text-sm leading-6 text-stone-800">
               {question ?? "No constituent question is on this race yet."}
             </p>

@@ -5,21 +5,27 @@ import {
   alignedLane,
   type DirectoryRace,
 } from "@/lib/elections/state-directory";
+import { compositeMatchScore } from "@/lib/platform/candidate-match";
 import { euclidean, type AxisPoint } from "@/lib/platform/scoring";
 import { stateByCode, stateByName } from "@/lib/platform/states";
 
-export type GeoScope = "backyard" | "state" | "nationwide";
+export type GeoScope = "backyard" | "state" | "nationwide" | "eligible" | "national";
 export type OfficeFilter = "all" | RaceTierFilter;
 export type ViabilityFilter = "all" | "open";
 type RaceTierFilter = "federal" | "state" | "local";
 
 export type MatchedRace = DirectoryRace & {
   incumbentName: string | null;
+  viabilityScore?: number | null;
+  isOpenSeat?: boolean;
+  uncontestedLastCycle?: boolean;
+  incumbentDrift?: boolean;
 };
 
 export type RankedMatch = MatchedRace & {
   distance: number;
   alignment: number;
+  compositeScore: number;
 };
 
 const PLANE_SPAN = Math.sqrt(8);
@@ -104,9 +110,14 @@ export function filterMatchedRaces(
 ) {
   return activeRaces(races).filter((race) => {
     if (filters.level !== "all" && race.tier !== filters.level) return false;
-    if (filters.viability === "open" && race.incumbentName) return false;
-    if (filters.scope === "nationwide") return true;
+    // Open-seat filter is a view preference — ranking itself never penalizes incumbents.
+    if (filters.viability === "open" && race.incumbentName && !race.isOpenSeat) return false;
+    if (filters.scope === "nationwide" || filters.scope === "national") return true;
     if (filters.scope === "state") return inHomeState(race, home.state, home.ocdIds);
+    // eligible / backyard: residency-scoped districts
+    if (filters.scope === "eligible") {
+      return inHomeState(race, home.state, home.ocdIds) || inBackyard(race, home.ocdIds);
+    }
     return inBackyard(race, home.ocdIds);
   });
 }
@@ -117,8 +128,20 @@ export function rankMatchedRaces(races: MatchedRace[], viewer: AxisPoint, limit 
       const lane = alignedLane(race, viewer);
       const baseline = lane ? { x: lane.baselineX, y: lane.baselineY } : { x: 0, y: 0 };
       const distance = euclidean(viewer, baseline);
-      return { ...race, distance, alignment: alignmentPercent(distance) };
+      const alignment = alignmentPercent(distance);
+      const viability = race.viabilityScore ?? 50;
+      return {
+        ...race,
+        distance,
+        alignment,
+        compositeScore: compositeMatchScore(alignment, viability),
+      };
     })
-    .sort((left, right) => right.alignment - left.alignment || left.officeName.localeCompare(right.officeName))
+    .sort(
+      (left, right) =>
+        right.compositeScore - left.compositeScore ||
+        right.alignment - left.alignment ||
+        left.officeName.localeCompare(right.officeName),
+    )
     .slice(0, limit);
 }

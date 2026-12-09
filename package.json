@@ -17,6 +17,8 @@
     "seed:bots": "npx tsx scripts/seed-bots.ts",
     "seed:austin": "tsx scripts/seed-austin.ts",
     "seed:tx10": "tsx scripts/seed-tx10-candidates.ts",
+    "ideology:ingest": "tsx scripts/ingest-ideology.ts",
+    "ideology:ingest:dry": "tsx scripts/ingest-ideology.ts --dry-run",
     "jury:test": "tsx scripts/test-jury-appeal.ts"
   },
   "dependencies": {

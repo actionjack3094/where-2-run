@@ -3,9 +3,9 @@ import type { GeoScope, OfficeFilter, ViabilityFilter } from "@/lib/elections/ma
 import { cn } from "@/lib/utils";
 
 const SCOPES: { id: GeoScope; label: string }[] = [
-  { id: "backyard", label: "My Backyard" },
+  { id: "eligible", label: "Eligible Districts" },
   { id: "state", label: "In-State Only" },
-  { id: "nationwide", label: "Nationwide" },
+  { id: "national", label: "National Best Fit" },
 ];
 
 const LEVELS: { id: OfficeFilter; label: string }[] = [
@@ -22,11 +22,11 @@ const SEATS: { id: ViabilityFilter; label: string }[] = [
 
 function href(scope: GeoScope, level: OfficeFilter, seats: ViabilityFilter) {
   const params = new URLSearchParams();
-  if (scope !== "backyard") params.set("scope", scope);
+  if (scope !== "eligible") params.set("scope", scope);
   if (level !== "all") params.set("level", level);
   if (seats !== "all") params.set("seats", seats);
   const query = params.toString();
-  return query ? `/?${query}` : "/";
+  return query ? `/elections/matched?${query}` : "/elections/matched";
 }
 
 function Bar<T extends string>({

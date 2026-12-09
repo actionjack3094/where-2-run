@@ -4,8 +4,16 @@ import type { GeoScope, OfficeFilter, ViabilityFilter } from "@/lib/elections/ma
 import type { Primary } from "@/types/database.types";
 
 export function asScope(value: string | undefined): GeoScope {
-  if (value === "state" || value === "nationwide") return value;
-  return "backyard";
+  if (
+    value === "state" ||
+    value === "nationwide" ||
+    value === "national" ||
+    value === "eligible" ||
+    value === "backyard"
+  ) {
+    return value;
+  }
+  return "eligible";
 }
 
 export function asLevel(value: string | undefined): OfficeFilter {
@@ -23,6 +31,8 @@ function finite(value: unknown) {
 }
 
 export function toDirectoryPrimary(primary: Primary): DirectoryPrimary {
+  const ideologyX = primary.ideology_x ?? primary.baseline_x;
+  const ideologyY = primary.ideology_y ?? primary.baseline_y;
   return {
     id: primary.id,
     party: primary.party,
@@ -31,12 +41,16 @@ export function toDirectoryPrimary(primary: Primary): DirectoryPrimary {
     district: primary.district,
     slug: primary.slug,
     generalSlug: primary.general_slug,
-    baselineX: finite(primary.baseline_x),
-    baselineY: finite(primary.baseline_y),
+    baselineX: finite(ideologyX),
+    baselineY: finite(ideologyY),
     status: primary.status,
     level: primary.level ?? null,
     cycleYear: finite(primary.cycle_year),
     ocdId: primary.ocd_id,
+    viabilityScore: primary.electoral_viability_score ?? null,
+    isOpenSeat: Boolean(primary.is_open_seat),
+    uncontestedLastCycle: Boolean(primary.uncontested_last_cycle),
+    incumbentDrift: Boolean(primary.incumbent_drift),
   };
 }
 

@@ -54,9 +54,18 @@ export async function MatchedPrimaries(props: PageProps) {
       const matched: MatchedRace[] = groupGeneralRaces(primaries.map(toDirectoryPrimary)).map((race) => ({
         ...race,
         incumbentName: incumbentByOcd.get(normalizeOcdId(race.ocdId)) ?? null,
+        viabilityScore: race.viabilityScore ?? null,
+        isOpenSeat: Boolean(race.isOpenSeat),
+        uncontestedLastCycle: Boolean(race.uncontestedLastCycle),
+        incumbentDrift: Boolean(race.incumbentDrift),
       }));
       const homeState = stateFromHome(homeOcdIds);
-      needsAddress = scope !== "nationwide" && (scope === "backyard" ? homeOcdIds.length === 0 : !homeState);
+      needsAddress =
+        scope !== "nationwide" &&
+        scope !== "national" &&
+        (scope === "backyard" || scope === "eligible"
+          ? homeOcdIds.length === 0 && !homeState
+          : !homeState);
       if (viewer && !needsAddress) {
         races = rankMatchedRaces(
           filterMatchedRaces(matched, { scope, level, viability: seats }, { ocdIds: homeOcdIds, state: homeState }),
@@ -75,9 +84,16 @@ export async function MatchedPrimaries(props: PageProps) {
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-10 pb-16">
         <LaneTabs label="Elections" tabs={electionsTabs("matched")} />
         <header className="mt-6">
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-stone-900">Matched Primaries</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-stone-900">
+            WHERE to run
+          </h1>
           <p className="mt-2 text-sm leading-6 text-stone-600">
-            Ranked by how close each primary baseline sits to your vector. The top constituent question is the way onto the floor.
+            Prospective-candidate matches: ~60% ideological fit to district-party centroids + ~40%
+            electoral viability. Never a voter guide. Prefer the{" "}
+            <Link href="/scout" className="text-amber-800">
+              Scout
+            </Link>{" "}
+            flow to calibrate anonymously first.
           </p>
         </header>
 

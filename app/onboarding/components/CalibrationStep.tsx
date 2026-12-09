@@ -53,17 +53,17 @@ export function CalibrationStep({ onBack }: { onBack: () => void }) {
     <section className="mt-10" aria-labelledby="calibration-heading">
       <header>
         <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-amber-800">
-          Step 02 · Calibration
+          Step 02 · Prospective candidate calibration
         </p>
         <h2
           id="calibration-heading"
           className="mt-2 font-display text-2xl font-semibold tracking-tight text-stone-900"
         >
-          Baseline vector
+          Map ideology before WHERE to run
         </h2>
         <p className="mt-2 max-w-xl text-sm leading-6 text-stone-600">
-          Score economic, social, and governance. The last answer files your stance
-          vector and seeds the closest district races.
+          Calibrate economic and social/governance axes first — we never ask you to pick a party.
+          Matched primaries appear only after this vector is filed.
         </p>
       </header>
 

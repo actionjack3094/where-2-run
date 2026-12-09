@@ -40,20 +40,16 @@ export function demoTourEnabled() {
 }
 
 export const DEMO_MOBILE_NAV = [
-  { href: "/ballot", label: "My Ballot", match: (path: string) => path.startsWith("/ballot") },
+  { href: "/scout", label: "Scout", match: (path: string) => path.startsWith("/scout") },
+  { href: "/ballot", label: "Ballot", match: (path: string) => path.startsWith("/ballot") },
   {
     href: "/elections/tx-10-dem?tab=board",
-    label: "Primary Hub",
+    label: "Hub",
     match: (path: string) => path.startsWith("/elections/tx-10") || path.includes("tx-10-dem"),
   },
   {
     href: "/debates",
     label: "Debates",
     match: (path: string) => path.startsWith("/debates"),
-  },
-  {
-    href: "/candidate/soapbox",
-    label: "My Soapbox",
-    match: (path: string) => path.startsWith("/candidate/soapbox") || path.startsWith("/soapbox"),
   },
 ] as const;
